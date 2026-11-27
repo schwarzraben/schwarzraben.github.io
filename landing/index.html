@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Novo Single · Landing</title>
+<meta name="description" content="Landing page de lançamento musical com tipografia cinética, inspirada em edits de vídeo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@500;700;800;900&family=Playfair+Display:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* ======================================================================
+   EDITE AQUI: textos estão no objeto CONFIG no final do arquivo.
+   Para usar fotos reais, troque os .ph (placeholders) por <img src="...">.
+   ====================================================================== */
+:root{
+  --red:#b3121b; --red-d:#5a0a0e; --red-x:#2a0507;
+  --ink:#fff; --black:#000; --navy:#0e0f1a;
+  --cyan:#25f4ee; --pink:#fe2c55;
+  --paper:#f1f1f1; --blue:#1d4a5e;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:#000;color:var(--ink);font-family:Montserrat,system-ui,sans-serif;overflow-x:hidden}
+section{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:80px 16px}
+.glitch{text-shadow:-2px -1px 0 var(--cyan),2px 1px 0 var(--pink)}
+
+/* Reveal on scroll */
+.rv{opacity:0;transform:translateY(40px) scale(.98);filter:blur(10px);transition:all 1s cubic-bezier(.2,.8,.2,1)}
+.in .rv,.rv.in{opacity:1;transform:none;filter:none}
+.d1{transition-delay:.15s}.d2{transition-delay:.3s}.d3{transition-delay:.45s}.d4{transition-delay:.6s}
+
+/* Floating watermark */
+.wm{position:fixed;z-index:50;left:16px;top:14px;display:flex;flex-direction:column;align-items:center;font-weight:800;line-height:1;pointer-events:none;transition:all .6s ease}
+.wm .note{font-size:30px}
+.wm b{font-size:17px;margin-top:2px}
+.wm small{font-size:12px;font-weight:700;margin-top:3px}
+body.wm-br .wm{left:auto;top:auto;right:16px;bottom:14px}
+
+/* Top nav (search bar UI) */
+.topbar{position:fixed;z-index:40;top:16px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;width:min(560px,calc(100% - 140px));opacity:0;transition:opacity .5s}
+body.show-bar .topbar{opacity:1}
+.homeb{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;flex:none}
+.search{flex:1;display:flex;align-items:center;gap:10px;height:36px;border-radius:999px;background:rgba(255,255,255,.12);backdrop-filter:blur(10px);padding:0 14px;font-family:Inter;font-size:15px;color:#ddd}
+.search a{color:inherit;text-decoration:none;flex:1}
+
+/* 1. INTRO */
+#intro{background:#000;flex-direction:column}
+#intro .mark{font-family:Inter;font-weight:600;letter-spacing:.08em;font-size:clamp(16px,2vw,22px);opacity:0;animation:flash 3.2s ease forwards}
+#intro .mark.b{position:absolute;animation-delay:3.2s}
+@keyframes flash{0%{opacity:0;filter:blur(8px)}20%,70%{opacity:1;filter:none}100%{opacity:0}}
+.scroll-hint{position:absolute;bottom:28px;font-size:11px;letter-spacing:.3em;opacity:0;animation:fadeIn 1s 6.4s forwards}
+.scroll-hint::after{content:"";display:block;width:1px;height:40px;margin:10px auto 0;background:#fff;animation:drop 1.6s infinite}
+@keyframes fadeIn{to{opacity:.7}}
+@keyframes drop{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* 2. HERO */
+#hero{background:radial-gradient(ellipse at 50% 30%,#c8202a,var(--red) 50%,#8e0d14);flex-direction:column}
+#hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 120px,rgba(0,0,0,.06) 120px 240px);mix-blend-mode:multiply}
+.credit{position:absolute;top:18px;font-style:italic;font-weight:700;font-size:12px;opacity:.85}
+.credit.r{right:16px;font-style:normal}
+.big{position:relative;font-family:Anton,Impact,sans-serif;font-size:clamp(70px,17vw,260px);line-height:.85;letter-spacing:-.01em;text-transform:uppercase;text-align:center;animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{0%,100%{filter:blur(2px)}50%{filter:blur(.5px)}}
+.bar{width:min(820px,88%);height:clamp(14px,2.2vw,30px);background:#fff;margin-top:12px;box-shadow:0 0 30px rgba(255,255,255,.4)}
+.reflect{font-family:Anton;font-size:clamp(70px,17vw,260px);line-height:.85;transform:scaleY(-1);opacity:.18;filter:blur(6px);margin-top:6px;-webkit-mask:linear-gradient(transparent 30%,#000);mask:linear-gradient(transparent 30%,#000);text-transform:uppercase}
+.fog{position:absolute;left:0;right:0;bottom:0;height:40%;background:linear-gradient(transparent,rgba(255,220,220,.35));pointer-events:none}
+.caption{position:absolute;bottom:40px;left:16px;right:16px;text-align:center;font-family:Inter;font-weight:600;font-size:12px}
+.caption .main{display:inline-block;background:#000;padding:5px 14px;min-width:160px}
+.caption .sub{margin-top:8px;opacity:.85;font-size:10px;line-height:1.5}
+
+/* 3. PLAYER */
+#player{background:linear-gradient(#3a0709,#6b0d12 60%,#7c1016);flex-direction:column}
+.kin{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;pointer-events:none}
+.kin span{display:block;white-space:nowrap;font-weight:900;font-size:clamp(48px,10vw,140px);line-height:1;color:#fff;transform:rotate(-8deg)}
+.kin span:nth-child(1){animation:slideL 9s linear infinite}
+.kin span:nth-child(2){opacity:.55;animation:slideR 11s linear infinite}
+.kin span:nth-child(3){opacity:.25;animation:slideL 13s linear infinite;filter:blur(2px)}
+@keyframes slideL{from{transform:rotate(-8deg) translateX(10%)}to{transform:rotate(-8deg) translateX(-60%)}}
+@keyframes slideR{from{transform:rotate(-8deg) translateX(-60%)}to{transform:rotate(-8deg) translateX(10%)}}
+.controls{position:absolute;bottom:60px;width:min(560px,90%);z-index:2}
+.btns{display:flex;justify-content:center;align-items:center;gap:26px;margin-bottom:14px}
+.btns button{background:none;border:0;color:#fff;cursor:pointer;display:grid;place-items:center}
+.btns .pp{width:38px;height:38px;border-radius:50%;border:2px solid #fff}
+.btns .loop{color:#2bd66b}
+.prog{display:flex;align-items:center;gap:12px;font-family:Inter;font-size:13px}
+.track{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.35);overflow:hidden;cursor:pointer}
+.track i{display:block;height:100%;width:25%;background:#fff;border-radius:3px}
+
+/* 4. DESKTOP */
+#desk{background:radial-gradient(circle at 45% 25%,#c9d7ee 0,#5b6f99 12%,#1c2747 45%,#0d1328 100%);flex-direction:column;gap:30px}
+#desk::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 85%,rgba(255,255,255,.35),transparent 50%);filter:blur(30px)}
+.pill{border:1px solid rgba(255,255,255,.6);border-radius:8px;padding:6px 14px;font-family:Inter;font-size:15px;background:rgba(0,0,0,.15);z-index:1}
+.wins{display:flex;gap:6%;width:min(1000px,100%);justify-content:center;z-index:1;flex-wrap:wrap;row-gap:30px}
+.win{width:min(400px,44%);min-width:260px}
+.win label{display:flex;align-items:center;gap:6px;font-family:Inter;font-size:12px;margin-bottom:6px}
+.win label i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.screen{aspect-ratio:16/11;border-radius:10px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6);position:relative;transition:transform .4s}
+.win:hover .screen{transform:translateY(-8px) scale(1.02)}
+.screen.r{background:linear-gradient(#5a0a0e,#8e1118)}
+.screen.r p{position:absolute;left:-10px;top:35%;font-weight:900;font-size:clamp(22px,3.4vw,38px);line-height:1;white-space:nowrap;transform:rotate(-4deg)}
+.screen.r p em{display:block;font-style:normal;opacity:.45}
+.screen.v{background:radial-gradient(circle at 60% 50%,#3a3a3a,#0b0b0b 70%),#111}
+.screen.v::after{content:"▶";position:absolute;inset:0;display:grid;place-items:center;font-size:44px;opacity:.85}
+.strip{z-index:1;width:min(980px,100%);border:1px solid rgba(255,255,255,.7);border-radius:12px;padding:12px;display:flex;justify-content:center;gap:24px;background:rgba(255,255,255,.08);backdrop-filter:blur(6px)}
+.strip div{font-family:Inter;font-size:10px;text-align:center}
+.strip span{display:block;width:120px;height:68px;margin-top:4px;border-radius:4px;background:linear-gradient(135deg,#1c2747,#b3121b)}
+.strip div:last-child span{background:#fff;color:#888;display:grid;place-items:center;font-size:24px}
+
+/* 5. BLUE KINETIC */
+#blue{background:#000;padding:10vh 0}
+.cine{position:relative;width:100%;min-height:75vh;background:linear-gradient(120deg,#123848,#2a6378 50%,#0f2a36);overflow:hidden;display:flex;align-items:center}
+.cine .t1{position:absolute;left:3%;top:4%;font-weight:800;font-size:clamp(50px,9vw,130px);transform:rotate(6deg);transform-origin:left}
+.cine .t2{position:absolute;left:3%;top:34%;font-family:Anton;font-size:clamp(50px,9vw,130px);color:transparent;-webkit-text-stroke:2px #fff;transform:rotate(5deg) skewX(-6deg);letter-spacing:.04em}
+.cine .slash{position:absolute;left:-5%;top:30%;width:70%;height:2px;background:#111;transform:rotate(14deg)}
+.cine .slash.w{top:66%;left:20%;width:60%;background:#fff;transform:rotate(-2deg);height:3px;box-shadow:0 0 10px #fff}
+.cine .side{position:absolute;right:0;top:0;bottom:0;width:48%;background:#fff;color:#111;display:flex;flex-direction:column;justify-content:center;padding-left:4%;gap:10px;clip-path:inset(0 0 0 100%);transition:clip-path 1.2s cubic-bezier(.7,0,.2,1)}
+.in .cine .side{clip-path:inset(0 0 0 0)}
+.chip{display:inline-block;background:#b3121b;color:#fff;font-weight:800;font-size:clamp(30px,5vw,64px);padding:0 14px 4px;border-radius:8px;line-height:1.15;width:max-content}
+.strike{position:relative;font-weight:800;font-size:clamp(30px,5vw,64px);margin-left:10px}
+.strike::after{content:"";position:absolute;left:-4%;right:-4%;top:50%;height:4px;background:#b3121b;transform:rotate(-6deg) scaleX(0);transform-origin:left;transition:transform .6s 1.4s}
+.in .strike::after{transform:rotate(-6deg) scaleX(1)}
+
+/* 6. CRT */
+#crt{background:#0a0a0a}
+.tv{width:min(900px,95%);aspect-ratio:4/3;border-radius:36px;padding:3.5%;background:linear-gradient(145deg,#2b2b2b,#0d0d0d);box-shadow:0 0 0 2px #333 inset,0 30px 80px #000}
+.tube{width:100%;height:100%;border-radius:40px/30px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#9db1c4,#4a5c6e 55%,#161d24);display:grid;place-items:center}
+.tube::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.25) 2px 4px);animation:scan 6s linear infinite}
+.tube::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 120px rgba(0,0,0,.9)}
+@keyframes scan{to{background-position:0 100px}}
+.tube h2{position:relative;z-index:1;font-family:Anton;font-size:clamp(40px,8vw,110px);letter-spacing:.02em;text-transform:uppercase;color:#e9f1f7;text-shadow:0 0 18px rgba(255,255,255,.6);animation:flicker 3s infinite}
+@keyframes flicker{0%,92%,100%{opacity:1}93%{opacity:.4}95%{opacity:.9}97%{opacity:.3}}
+
+/* 7. PORTRAIT */
+#portrait{background:#000}
+.pwrap{display:flex;align-items:center;gap:0;width:min(1000px,100%);justify-content:center;flex-wrap:wrap}
+.names{font-family:"Playfair Display",serif;font-size:clamp(24px,3.6vw,44px);letter-spacing:.02em;text-align:right;margin-right:-20px;z-index:2}
+.names .n2{color:#d01f2a;margin-right:40px}
+.card{width:min(420px,80vw);aspect-ratio:4/4.3;border-radius:16px;position:relative;overflow:hidden;background:
+  linear-gradient(rgba(255,255,255,.14) 1px,transparent 1px) 0 0/16.6% 16.6%,
+  linear-gradient(90deg,rgba(255,255,255,.14) 1px,transparent 1px) 0 0/16.6% 16.6%,#111;transform:perspective(900px) rotateY(-14deg);transition:transform 1s}
+.in .card{transform:perspective(900px) rotateY(0)}
+.ph{position:absolute;inset:8% 10% 0;border-radius:50% 50% 0 0/40% 40% 0 0;background:radial-gradient(circle at 50% 28%,#ddd 0 16%,#777 17% 22%,transparent 23%),radial-gradient(ellipse at 50% 100%,#2a2a2a 0 55%,transparent 56%);filter:grayscale(1)}
+.ph-label{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-family:Inter;font-size:11px;opacity:.6}
+
+/* 8. GALLERY (white) */
+#gallery{background:radial-gradient(circle,#fff 30%,#cfcfcf);color:#111;flex-direction:column;gap:30px}
+#gallery::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3vw;background:linear-gradient(#7a0a10,#3d0508)}
+.thumbs{display:flex;gap:4vw;flex-wrap:wrap;justify-content:center}
+.thumb{width:min(260px,40vw);aspect-ratio:1;border-radius:4px;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .5s,filter .5s;filter:blur(3px)}
+.in .thumb{filter:none}
+.thumb:hover{transform:scale(1.06) rotate(-1deg)}
+.thumb.a{background:linear-gradient(160deg,#8fc3e6,#2d4f6e 60%,#0e1a26)}
+.thumb.b{background:linear-gradient(160deg,#2b1020,#6a2a50 50%,#130910)}
+.thumb.c{background:linear-gradient(160deg,#b3121b,#3a0709)}
+.logo-box{border:2px solid #111;padding:4px 12px;font-family:Montserrat;font-weight:900;letter-spacing:.14em;font-size:15px}
+
+/* 9. EDITORIAL */
+#editorial{background:radial-gradient(circle at 50% 40%,#fff,#dedede);color:#111;padding-left:calc(3vw + 16px)}
+#editorial::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3vw;background:linear-gradient(#7a0a10,#3d0508)}
+.ed{width:min(1000px,100%);display:grid;grid-template-columns:1fr 1fr;gap:40px 60px;align-items:center}
+.ed .logo-box{grid-column:1/-1;justify-self:center;width:max-content}
+.hl{font-family:Inter;font-weight:600;font-size:clamp(13px,1.6vw,17px);line-height:1.35}
+.hl mark{background:#8a0d13;color:#fff;padding:0 4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.hl mark b{background:#fff;color:#111;font-weight:600;padding:0 2px}
+.typed{font-family:Inter;font-size:clamp(18px,2vw,24px);margin-top:30px;min-height:1.4em}
+.typed::after{content:"|";animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.photo{position:relative;aspect-ratio:4/3;border-radius:10px;background:linear-gradient(135deg,#222,#555 50%,#111);overflow:visible}
+.photo .hl{position:absolute;left:-15%;bottom:-12%;max-width:110%}
+.notes{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:60px;font-family:Inter;font-size:11px;color:#333;line-height:1.5}
+
+/* 10. OUTRO / CTA */
+#outro{background:var(--navy);flex-direction:column;gap:60px}
+.brand{text-align:center}
+.brand .note{font-size:clamp(60px,8vw,96px);line-height:1}
+.brand h2{font-weight:900;font-size:clamp(34px,4vw,48px);letter-spacing:-.01em}
+.loader{width:min(460px,80%);height:44px;position:relative}
+.loader i{position:absolute;inset:0;border-radius:4px;background:linear-gradient(90deg,var(--cyan),#fff 40%,#fff 60%,var(--pink));filter:blur(1px);animation:load 1.8s ease forwards}
+@keyframes load{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.cta{display:flex;align-items:center;width:min(320px,86%);height:46px;border-radius:6px;background:#fff;padding:4px;box-shadow:-4px 0 0 var(--cyan),4px 0 0 var(--pink);opacity:0;transform:scale(.9);transition:all .6s;text-decoration:none}
+.cta.show{opacity:1;transform:none}
+.cta .field{flex:1;height:100%;background:var(--navy);border-radius:4px;display:flex;align-items:center;gap:10px;padding:0 12px;color:#ddd;font-family:Inter;font-size:16px}
+.cta .field span{flex:1;text-align:center}
+.cta .n{width:40px;text-align:center;font-size:22px;color:#111;font-weight:900}
+footer{background:var(--navy);text-align:center;padding:30px 16px 40px;font-family:Inter;font-size:12px;color:#8a8ca0}
+
+@media (max-width:700px){
+  .ed{grid-template-columns:1fr}
+  .photo .hl{left:0;bottom:-20%}
+  .photo{margin-bottom:60px}
+  .notes{grid-template-columns:1fr;gap:16px}
+  .cine .side{width:100%;top:auto;height:50%;padding:16px}
+  .names{text-align:center;margin:0 0 20px;width:100%}
+  .names .n2{margin:0}
+  .strip span{width:90px;height:52px}
+  .topbar{width:calc(100% - 110px);left:auto;right:16px;transform:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none;filter:none}#intro .mark{opacity:1}}
+</style>
+</head>
+<body>
+
+<div class="wm glitch" aria-hidden="true"><span class="note">♪</span><b data-c="brand"></b><small data-c="handle"></small></div>
+
+<div class="topbar">
+  <a class="homeb" href="#hero" aria-label="Início"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg></a>
+  <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><a href="#outro" data-c="artist"></a></div>
+</div>
+
+<!-- 1. INTRO -->
+<section id="intro">
+  <div class="mark" data-c="presenter"></div>
+  <div class="mark b" data-c="artistUpper"></div>
+  <div class="scroll-hint">ROLE</div>
+</section>
+
+<!-- 2. HERO -->
+<section id="hero">
+  <div class="credit" data-c="collab"></div>
+  <div class="credit r" data-c="label"></div>
+  <h1 class="big rv" data-c="title"></h1>
+  <div class="bar rv d1"></div>
+  <div class="reflect" aria-hidden="true" data-c="title"></div>
+  <div class="fog"></div>
+  <div class="caption rv d2"><div class="main" id="cap"></div><div class="sub" data-c="tagline"></div></div>
+</section>
+
+<!-- 3. PLAYER -->
+<section id="player">
+  <div class="kin" aria-hidden="true"><span data-k></span><span data-k></span><span data-k></span></div>
+  <div class="controls rv">
+    <div class="btns">
+      <button aria-label="Compartilhar" id="share"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg></button>
+      <button aria-label="Voltar" data-skip="-10"><svg width="26" height="20" viewBox="0 0 26 20" fill="#fff"><path d="M13 0v20L0 10zM26 0v20L13 10z"/></svg></button>
+      <button class="pp" aria-label="Pausar" id="pp"><svg width="14" height="16" viewBox="0 0 14 16" fill="#fff" id="ppi"><rect width="4" height="16"/><rect x="10" width="4" height="16"/></svg></button>
+      <button aria-label="Avançar" data-skip="10"><svg width="26" height="20" viewBox="0 0 26 20" fill="#fff"><path d="M0 0v20l13-10zM13 0v20l13-10z"/></svg></button>
+      <button class="loop" aria-label="Repetir"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12V9a3 3 0 0 1 3-3h12l-3-3M20 12v3a3 3 0 0 1-3 3H5l3 3"/></svg></button>
+    </div>
+    <div class="prog"><span id="cur">0:46</span><div class="track" id="track"><i id="fill"></i></div><span id="dur">3:08</span></div>
+  </div>
+</section>
+
+<!-- 4. DESKTOP -->
+<section id="desk">
+  <div class="pill rv" data-c="hook"></div>
+  <div class="wins">
+    <a class="win rv d1" href="#" data-link="spotify" style="color:#fff;text-decoration:none">
+      <label><i style="background:#1ed760;border-radius:50%"></i>Ouvir agora</label>
+      <div class="screen r"><p><em data-c="hookShort"></em><span data-c="hookShort"></span><em data-c="hookShort"></em></p></div>
+    </a>
+    <a class="win rv d2" href="#" data-link="youtube" style="color:#fff;text-decoration:none">
+      <label><i style="background:#f00"></i>Assistir o clipe</label>
+      <div class="screen v"></div>
+    </a>
+  </div>
+  <div class="strip rv d3"><div>Desktop 1<span></span></div><div>Novo desktop<span>+</span></div></div>
+</section>
+
+<!-- 5. BLUE KINETIC -->
+<section id="blue">
+  <div class="cine">
+    <div class="t1 rv" data-c="w1"></div>
+    <div class="t2 rv d1" data-c="w2"></div>
+    <div class="slash"></div><div class="slash w"></div>
+    <div class="side">
+      <div><span class="chip" data-c="w1a"></span><span class="strike" data-c="w1b"></span></div>
+      <span class="chip" data-c="w3"></span>
+    </div>
+  </div>
+</section>
+
+<!-- 6. CRT -->
+<section id="crt">
+  <div class="tv rv"><div class="tube"><h2 data-c="tv"></h2></div></div>
+</section>
+
+<!-- 7. PORTRAIT -->
+<section id="portrait">
+  <div class="pwrap">
+    <div class="names rv"><div data-c="presenterUpper"></div><div class="n2" data-c="artistUpper"></div></div>
+    <div class="card rv d1"><div class="ph"></div><div class="ph-label">substitua pela foto do artista</div></div>
+  </div>
+</section>
+
+<!-- 8. GALLERY -->
+<section id="gallery">
+  <div class="logo-box rv" data-c="artistUpper"></div>
+  <div class="thumbs"><div class="thumb a rv d1"></div><div class="thumb b rv d2"></div><div class="thumb c rv d3"></div></div>
+</section>
+
+<!-- 9. EDITORIAL -->
+<section id="editorial">
+  <div class="ed">
+    <div class="logo-box rv" data-c="artistUpper"></div>
+    <div class="rv d1">
+      <p class="hl" id="hl1"></p>
+      <p class="typed" id="typed"></p>
+    </div>
+    <div class="photo rv d2"><p class="hl" id="hl2"></p></div>
+    <div class="notes rv d3"><p data-c="note1"></p><p data-c="note2"></p></div>
+  </div>
+</section>
+
+<!-- 10. OUTRO -->
+<section id="outro">
+  <div class="brand rv"><div class="note glitch">♪</div><h2 class="glitch" data-c="brand"></h2></div>
+  <div class="loader" id="loader"></div>
+  <a class="cta" id="cta" href="#" data-link="profile">
+    <div class="field"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span data-c="handle"></span></div>
+    <div class="n glitch">♪</div>
+  </a>
+</section>
+<footer data-c="footer"></footer>
+
+<script>
+/* ============================ CONFIG ============================ */
+const CONFIG = {
+  brand: "Seu Perfil",
+  handle: "@seuperfil",
+  presenter: "Seu Perfil",
+  artist: "Artista",
+  collab: "Seu Perfil x Artista",
+  label: "SELO",
+  title: "Novo Single",
+  tagline: "O lançamento do ano · disponível em todas as plataformas",
+  captions: ["Aperta o play.", "Aperta o play, sente a batida.", "Quantas vezes vai ouvir hoje?"],
+  hook: "Quantas vezes vai ouvir",
+  hookShort: "quantas vezes?",
+  w1: "Quantas", w2: "VEZES", w1a: "Quantas", w1b: "vezes", w3: "vai repetir?",
+  tv: "No replay",
+  hl1: ["Eu chego e a cena *muda* de cor", "A batida *acende*, o mundo em *volume máx.*"],
+  hl2: ["Sem pausa, sem *freio* (Yeah)", "Só *play* do começo ao fim", "É demais? *Nunca* é demais (Yeah)"],
+  typed: "Quantas vezes vai ouvir hoje?",
+  note1: "“Novo Single” é o primeiro lançamento solo da Artista em 2026, gravado entre São Paulo e Salvador.",
+  note2: "O clipe foi filmado em uma única noite e mistura projeções, fumaça e luz vermelha.",
+  footer: "© 2026 · Página de lançamento",
+  links: { spotify: "#", youtube: "#", profile: "#" }
+};
+/* =============================================================== */
+const C = {...CONFIG, artistUpper: CONFIG.artist.toUpperCase(), presenterUpper: CONFIG.presenter.toUpperCase()};
+document.querySelectorAll("[data-c]").forEach(el => el.textContent = C[el.dataset.c] ?? "");
+document.querySelectorAll("[data-link]").forEach(el => el.href = CONFIG.links[el.dataset.link] || "#");
+document.querySelectorAll("[data-k]").forEach(el => el.textContent = (CONFIG.hook + "? ").repeat(4));
+const mk = s => s.replace(/\*(.+?)\*/g, "<b>$1</b>");
+const hl = (id, lines) => document.getElementById(id).innerHTML = lines.map(l => `<mark>${mk(l.replace(/[<>&]/g,""))}</mark>`).join("<br>");
+hl("hl1", CONFIG.hl1); hl("hl2", CONFIG.hl2);
+
+/* Hero captions cycling */
+let ci = 0; const cap = document.getElementById("cap");
+const nextCap = () => { cap.textContent = CONFIG.captions[ci++ % CONFIG.captions.length]; };
+nextCap(); setInterval(nextCap, 2200);
+
+/* Reveal on scroll + section-based UI */
+const typedEl = document.getElementById("typed"); let typedDone = false;
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add("in");
+  const id = e.target.id;
+  document.body.classList.toggle("show-bar", id === "player");
+  document.body.classList.toggle("wm-br", ["blue","crt","portrait","gallery","editorial","outro"].includes(id));
+  if (id === "editorial" && !typedDone) { typedDone = true; let i = 0; const t = setInterval(() => { typedEl.textContent = CONFIG.typed.slice(0, ++i); if (i >= CONFIG.typed.length) clearInterval(t); }, 70); }
+  if (id === "outro" && !document.querySelector("#loader i")) {
+    document.getElementById("loader").innerHTML = "<i></i>";
+    setTimeout(() => { document.getElementById("loader").style.display = "none"; document.getElementById("cta").classList.add("show"); }, 2000);
+  }
+}), {threshold: .35});
+document.querySelectorAll("section").forEach(s => io.observe(s));
+
+/* Fake player */
+const total = 188; let pos = 46, playing = true;
+const fmt = s => Math.floor(s/60) + ":" + String(Math.floor(s%60)).padStart(2,"0");
+const fill = document.getElementById("fill"), cur = document.getElementById("cur");
+const render = () => { fill.style.width = (pos/total*100) + "%"; cur.textContent = fmt(pos); };
+setInterval(() => { if (playing) { pos = (pos + 1) % total; render(); } }, 1000); render();
+document.getElementById("pp").onclick = () => {
+  playing = !playing;
+  document.getElementById("ppi").innerHTML = playing ? '<rect width="4" height="16"/><rect x="10" width="4" height="16"/>' : '<path d="M2 0l12 8-12 8z"/>';
+  document.querySelectorAll(".kin span").forEach(s => s.style.animationPlayState = playing ? "running" : "paused");
+};
+document.querySelectorAll("[data-skip]").forEach(b => b.onclick = () => { pos = Math.max(0, Math.min(total-1, pos + +b.dataset.skip)); render(); });
+document.getElementById("track").onclick = e => { const r = e.currentTarget.getBoundingClientRect(); pos = Math.floor((e.clientX - r.left)/r.width*total); render(); };
+document.getElementById("share").onclick = () => { navigator.share ? navigator.share({title: CONFIG.title, url: location.href}).catch(()=>{}) : navigator.clipboard?.writeText(location.href); };
+</script>
+</body>
+</html>
