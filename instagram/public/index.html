@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Painel Instagram</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <main id="login" class="login" hidden>
+    <form id="login-form" class="card login-card">
+      <h1>Painel Instagram</h1>
+      <p class="muted">Entre com a senha de administrador.</p>
+      <label for="password">Senha</label>
+      <input id="password" type="password" autocomplete="current-password" required />
+      <button class="btn primary" type="submit">Entrar</button>
+      <p id="login-error" class="error" role="alert"></p>
+    </form>
+  </main>
+
+  <div id="app" hidden>
+    <header class="topbar">
+      <div class="account" id="account"><span class="muted">Carregando conta…</span></div>
+      <button class="btn ghost" id="logout" type="button">Sair</button>
+    </header>
+
+    <main class="layout">
+      <section class="card composer" aria-labelledby="composer-title">
+        <div class="composer-head">
+          <h2 id="composer-title">Novo post</h2>
+          <button class="btn ghost small" id="cancel-edit" type="button" hidden>Cancelar edição</button>
+        </div>
+
+        <fieldset class="kinds" id="kinds">
+          <legend>Formato</legend>
+          <label><input type="radio" name="kind" value="FEED" checked /> Feed</label>
+          <label><input type="radio" name="kind" value="CAROUSEL" /> Carrossel</label>
+          <label><input type="radio" name="kind" value="REELS" /> Reels</label>
+          <label><input type="radio" name="kind" value="STORY" /> Story</label>
+        </fieldset>
+        <p class="hint" id="kind-hint"></p>
+
+        <label class="drop" id="drop">
+          <input type="file" id="files" accept="image/*,video/mp4,video/quicktime" multiple hidden />
+          <span><strong>Clique ou arraste</strong> fotos e vídeos aqui</span>
+          <span class="muted small">Fotos são convertidas para JPEG automaticamente.</span>
+        </label>
+        <ul class="thumbs" id="thumbs"></ul>
+        <p class="warn" id="media-warn"></p>
+
+        <div class="field" id="caption-field">
+          <label for="caption">Legenda</label>
+          <textarea id="caption" rows="6" maxlength="2200" placeholder="Escreva a legenda, hashtags e menções…"></textarea>
+          <div class="counter" id="counter">0 / 2200 · 0 / 30 hashtags</div>
+        </div>
+
+        <div class="field">
+          <label for="when">Data e hora da publicação</label>
+          <input type="datetime-local" id="when" />
+          <p class="hint">Horário do seu navegador. O agendador roda a cada 15 minutos, então o post sai até ~30 min depois do horário escolhido.</p>
+        </div>
+
+        <div class="actions">
+          <button class="btn" id="save-draft" type="button">Salvar rascunho</button>
+          <button class="btn primary" id="schedule" type="button">Agendar</button>
+          <button class="btn accent" id="publish-now" type="button">Publicar agora</button>
+        </div>
+        <p id="composer-msg" class="msg" role="status"></p>
+      </section>
+
+      <section class="queue" aria-labelledby="queue-title">
+        <div class="queue-head">
+          <h2 id="queue-title">Posts</h2>
+          <div class="tabs" role="tablist" id="tabs">
+            <button role="tab" data-filter="queue" aria-selected="true">Fila</button>
+            <button role="tab" data-filter="draft">Rascunhos</button>
+            <button role="tab" data-filter="published">Publicados</button>
+            <button role="tab" data-filter="failed">Falhas</button>
+          </div>
+        </div>
+        <ul class="posts" id="posts"></ul>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

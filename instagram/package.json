@@ -1,0 +1,21 @@
+{
+  "name": "still-instagram",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Painel de agendamento e publicação automática no Instagram (Graph API) na Vercel.",
+  "scripts": {
+    "build": "esbuild web/app.js --bundle --minify --format=esm --target=es2020 --outfile=public/app.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@upstash/redis": "^1.41.1",
+    "@vercel/blob": "^2.9.0",
+    "@vercel/schedules": "^0.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  }
+}
