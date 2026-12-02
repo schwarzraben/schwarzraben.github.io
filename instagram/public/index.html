@@ -22,10 +22,14 @@
   <div id="app" hidden>
     <header class="topbar">
       <div class="account" id="account"><span class="muted">Carregando conta…</span></div>
+      <nav class="views" id="views" aria-label="Seções">
+        <button type="button" data-view="posts" aria-current="page">Posts</button>
+        <button type="button" data-view="calendar">Calendário IA</button>
+      </nav>
       <button class="btn ghost" id="logout" type="button">Sair</button>
     </header>
 
-    <main class="layout">
+    <main class="layout" id="posts-view">
       <section class="card composer" aria-labelledby="composer-title">
         <div class="composer-head">
           <h2 id="composer-title">Novo post</h2>
@@ -52,7 +56,12 @@
         <div class="field" id="caption-field">
           <label for="caption">Legenda</label>
           <textarea id="caption" rows="6" maxlength="2200" placeholder="Escreva a legenda, hashtags e menções…"></textarea>
-          <div class="counter" id="counter">0 / 2200 · 0 / 30 hashtags</div>
+          <div class="caption-tools">
+            <button class="btn small" id="ai-caption" type="button">✨ Gerar legenda com IA</button>
+            <div class="counter" id="counter">0 / 2200 · 0 / 30 hashtags</div>
+          </div>
+          <p class="hint">A IA olha as fotos enviadas e usa o que estiver escrito acima como ideia.</p>
+          <div class="caption-options" id="caption-options"></div>
         </div>
 
         <div class="field">
@@ -80,6 +89,58 @@
           </div>
         </div>
         <ul class="posts" id="posts"></ul>
+      </section>
+    </main>
+
+    <main class="cal" id="calendar-view" hidden>
+      <section class="card gen" aria-labelledby="gen-title">
+        <h2 id="gen-title">Gerar calendário com IA</h2>
+        <p class="hint">A IA pesquisa na web tendências de design gráfico, identidade visual e branding e propõe 3 pautas por semana (segunda, quarta e sexta). Nada é publicado sem a sua aprovação.</p>
+        <div class="gen-grid">
+          <div class="field">
+            <label for="gen-start">Começar em</label>
+            <input type="date" id="gen-start" />
+          </div>
+          <div class="field">
+            <label for="gen-weeks">Período</label>
+            <select id="gen-weeks">
+              <option value="1">1 semana · 3 pautas</option>
+              <option value="2" selected>2 semanas · 6 pautas</option>
+              <option value="4">4 semanas · 12 pautas</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="gen-notes">Observações para esta rodada (opcional)</label>
+          <textarea id="gen-notes" rows="2" placeholder="Ex.: focar em clínicas e consultórios; divulgar o pacote de identidade visual…"></textarea>
+        </div>
+        <button class="btn accent" id="gen-run" type="button">Pesquisar tendências e gerar pautas</button>
+        <p class="msg" id="gen-msg" role="status"></p>
+        <details id="research-box" hidden>
+          <summary>Última pesquisa de tendências</summary>
+          <div id="research" class="research"></div>
+        </details>
+        <details id="brand-box">
+          <summary>Contexto da marca usado pela IA</summary>
+          <p class="hint">Descreva a Still, o público e o tom de voz. A IA usa este texto em todas as pautas e legendas.</p>
+          <textarea id="brand" rows="12"></textarea>
+          <div class="actions">
+            <button class="btn small" id="brand-save" type="button">Salvar contexto</button>
+            <button class="btn small ghost" id="brand-reset" type="button">Restaurar padrão</button>
+          </div>
+        </details>
+      </section>
+
+      <section class="ideas-wrap" aria-labelledby="ideas-title">
+        <div class="queue-head">
+          <h2 id="ideas-title">Pautas para aprovar</h2>
+          <div class="tabs" role="tablist" id="idea-tabs">
+            <button role="tab" data-filter="pending" aria-selected="true">Aguardando</button>
+            <button role="tab" data-filter="approved">Aprovadas</button>
+            <button role="tab" data-filter="rejected">Recusadas</button>
+          </div>
+        </div>
+        <div id="ideas" class="ideas"></div>
       </section>
     </main>
   </div>

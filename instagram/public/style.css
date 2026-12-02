@@ -52,7 +52,7 @@ h2 { font-size: 1.15rem; }
 .login-card { width: 100%; max-width: 360px; display: grid; gap: 10px; }
 
 label { font-weight: 600; font-size: .9rem; }
-input[type=password], input[type=datetime-local], textarea {
+input[type=password], input[type=datetime-local], input[type=date], input[type=text], select, textarea {
   width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line);
   background: var(--bg); color: var(--text); font: inherit;
 }
@@ -154,3 +154,55 @@ input:focus-visible, textarea:focus-visible, button:focus-visible, .drop:focus-w
   .post { grid-template-columns: 64px minmax(0, 1fr); }
   .post .cover { width: 64px; height: 64px; }
 }
+
+/* ---------- Navegação entre seções ---------- */
+.topbar { flex-wrap: wrap; }
+.views { display: flex; gap: 4px; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.views button { border: 0; background: transparent; color: var(--muted); font: inherit; font-weight: 600; padding: 6px 14px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.views button[aria-current=page] { background: var(--primary); color: var(--primary-text); }
+@media (max-width: 560px) { .views { order: 3; width: 100%; justify-content: center; } .views button { flex: 1; } }
+
+/* ---------- Legenda com IA ---------- */
+.caption-tools { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.caption-options { display: grid; gap: 8px; }
+.caption-options:empty { display: none; }
+.option { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: grid; gap: 6px; background: var(--bg); }
+.option b { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--accent); }
+.option p { margin: 0; white-space: pre-wrap; font-size: .9rem; overflow-wrap: anywhere; }
+.option .tags { color: var(--info); font-size: .8rem; overflow-wrap: anywhere; }
+
+/* ---------- Calendário IA ---------- */
+.cal { display: grid; gap: 20px; padding: 20px 16px; max-width: 1200px; margin: 0 auto; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); align-items: start; }
+@media (max-width: 860px) { .cal { grid-template-columns: minmax(0, 1fr); } }
+.gen { display: grid; gap: 14px; }
+.gen-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 400px) { .gen-grid { grid-template-columns: 1fr; } }
+.gen details summary { cursor: pointer; font-weight: 600; font-size: .9rem; }
+.gen details[open] { display: grid; gap: 8px; }
+.research { font-size: .85rem; display: grid; gap: 10px; }
+.research .brief { white-space: pre-wrap; margin: 0; overflow-wrap: anywhere; max-height: 360px; overflow: auto; }
+.research ul { margin: 0; padding-left: 18px; }
+.research a, .idea a { color: var(--info); overflow-wrap: anywhere; }
+.ideas { display: grid; gap: 18px; }
+.week h3 { margin: 0 0 8px; font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.week-list { display: grid; gap: 10px; }
+.idea { display: grid; gap: 10px; }
+.idea-head { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px; align-items: start; }
+.day { text-align: center; border: 1px solid var(--line); border-radius: 10px; padding: 6px 0; line-height: 1.2; }
+.day b { display: block; font-size: .75rem; text-transform: uppercase; color: var(--accent); }
+.day span { display: block; font-size: 1.15rem; font-weight: 700; }
+.day small { color: var(--muted); font-size: .75rem; }
+.idea h4 { margin: 4px 0 2px; font-size: 1rem; }
+.idea .hook { margin: 0; color: var(--muted); font-style: italic; overflow-wrap: anywhere; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: .72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); }
+.idea details > summary { cursor: pointer; font-weight: 600; font-size: .9rem; }
+.idea details[open] { display: grid; gap: 10px; }
+.idea .block { display: grid; gap: 4px; font-size: .9rem; }
+.idea .block > b { font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.idea .block p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.idea ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.idea .buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.spinner { display: inline-block; width: 12px; height: 12px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -1px; margin-right: 6px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }

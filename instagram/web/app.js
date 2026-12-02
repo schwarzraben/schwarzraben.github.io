@@ -566,6 +566,316 @@ function smallBtn(text, onClick) {
   return b;
 }
 
+// ---------- Seções (Posts / Calendário IA) ----------
+function setView(view) {
+  $('posts-view').hidden = view !== 'posts';
+  $('calendar-view').hidden = view !== 'calendar';
+  document.querySelectorAll('#views button').forEach((b) => {
+    if (b.dataset.view === view) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
+  if (view === 'calendar') loadIdeas();
+  window.scrollTo({ top: 0 });
+}
+document.querySelectorAll('#views button').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
+
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'class') node.className = v;
+    else if (k === 'text') node.textContent = v;
+    else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v);
+  }
+  for (const c of children) if (c != null) node.append(c);
+  return node;
+}
+
+function spinnerText(text) {
+  return [el('span', { class: 'spinner', 'aria-hidden': 'true' }), text];
+}
+
+function safeLink(url, text) {
+  try {
+    const u = new URL(url);
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return document.createTextNode(text || url);
+    return el('a', { href: u.href, target: '_blank', rel: 'noopener noreferrer', text: text || u.hostname });
+  } catch {
+    return document.createTextNode(text || url);
+  }
+}
+
+// ---------- Legenda com IA ----------
+$('ai-caption').addEventListener('click', async () => {
+  const btn = $('ai-caption');
+  const box = $('caption-options');
+  if (state.media.some((m) => m.uploading)) return setMsg('Espere o envio das mídias terminar.', 'bad');
+  const imageUrls = state.media.filter((m) => m.type === 'IMAGE' && m.url).map((m) => m.url);
+  const notes = $('caption').value.trim();
+  if (!imageUrls.length && !notes) return setMsg('Suba uma foto ou escreva a ideia do post na legenda primeiro.', 'bad');
+  btn.disabled = true;
+  box.replaceChildren(el('p', { class: 'hint' }, ...spinnerText('A IA está escrevendo 3 opções…')));
+  try {
+    const { options } = await api('/api/ai?step=caption', {
+      method: 'POST',
+      body: { kind: kind(), imageUrls, notes, hasVideo: state.media.some((m) => m.type === 'VIDEO') },
+    });
+    box.replaceChildren(...options.map((o) => {
+      const tags = o.hashtags.map((h) => (h.startsWith('#') ? h : `#${h}`)).join(' ');
+      return el('div', { class: 'option' },
+        el('b', { text: o.angle }),
+        el('p', { text: o.caption }),
+        tags ? el('span', { class: 'tags', text: tags }) : null,
+        el('div', {}, el('button', {
+          type: 'button', class: 'btn small primary', text: 'Usar esta',
+          onclick: () => {
+            $('caption').value = [o.caption, tags].filter(Boolean).join('\n\n');
+            updateCounter();
+            box.replaceChildren();
+          },
+        })),
+      );
+    }));
+  } catch (err) {
+    box.replaceChildren();
+    setMsg(err.message, 'bad');
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+// ---------- Calendário IA ----------
+const ideasState = { ideas: [], filter: 'pending', defaultBrand: '', loaded: false };
+const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+function nextMonday() {
+  const d = new Date();
+  d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7));
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+$('gen-start').value = nextMonday();
+
+function setGenMsg(text, cls = '', busy = false) {
+  const m = $('gen-msg');
+  m.className = `msg ${cls}`;
+  m.replaceChildren(...(busy ? spinnerText(text) : [text]));
+}
+
+async function loadIdeas() {
+  try {
+    const data = await api('/api/ideas');
+    ideasState.ideas = data.ideas;
+    ideasState.defaultBrand = data.defaultBrand;
+    if (!ideasState.loaded) $('brand').value = data.brand;
+    ideasState.loaded = true;
+    renderResearch(data.research);
+  } catch (err) {
+    setGenMsg(err.message, 'bad');
+  }
+  renderIdeas();
+}
+
+function renderResearch(r) {
+  const box = $('research-box');
+  if (!r) { box.hidden = true; return; }
+  box.hidden = false;
+  const when = new Date(r.createdAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+  $('research').replaceChildren(
+    el('span', { class: 'hint', text: `Feita em ${when} para ${fmtDate(r.startDate)} a ${fmtDate(r.endDate)}.` }),
+    el('p', { class: 'brief', text: r.brief }),
+    r.sources.length ? el('div', {}, el('b', { text: 'Fontes' }), el('ul', {}, ...r.sources.map((s) => el('li', {}, safeLink(s.url, s.title))))) : null,
+  );
+}
+
+function fmtDate(iso) {
+  const [y, m, d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+$('brand-save').addEventListener('click', async () => {
+  try {
+    const { brand } = await api('/api/ideas?brand', { method: 'PATCH', body: { brand: $('brand').value } });
+    $('brand').value = brand;
+    setGenMsg('Contexto da marca salvo.', 'ok');
+  } catch (err) { setGenMsg(err.message, 'bad'); }
+});
+$('brand-reset').addEventListener('click', () => {
+  if (confirm('Voltar ao texto padrão? Clique em "Salvar contexto" depois para confirmar.')) $('brand').value = ideasState.defaultBrand;
+});
+
+$('gen-run').addEventListener('click', async () => {
+  const btn = $('gen-run');
+  const startDate = $('gen-start').value;
+  if (!startDate) return setGenMsg('Escolha a data de início.', 'bad');
+  btn.disabled = true;
+  let created = 0;
+  try {
+    setGenMsg('Pesquisando tendências na web… isso leva de 1 a 3 minutos.', '', true);
+    const { research, slots } = await api('/api/ai?step=research', {
+      method: 'POST',
+      body: { startDate, weeks: Number($('gen-weeks').value), notes: $('gen-notes').value.trim() },
+    });
+    renderResearch(research);
+    for (let i = 0; i < slots.length; i++) {
+      setGenMsg(`Criando as pautas da semana ${i + 1} de ${slots.length}…`, '', true);
+      const { ideas } = await api('/api/ai?step=plan', { method: 'POST', body: { researchId: research.id, slots: slots[i] } });
+      created += ideas.length;
+      ideasState.ideas.push(...ideas);
+      setIdeaFilter('pending');
+    }
+    setGenMsg(`Pronto! ${created} pautas aguardando a sua aprovação.`, 'ok');
+  } catch (err) {
+    setGenMsg(created ? `${created} pautas criadas, mas houve um erro: ${err.message}` : err.message, 'bad');
+  } finally {
+    btn.disabled = false;
+    loadIdeas();
+  }
+});
+
+function setIdeaFilter(f) {
+  ideasState.filter = f;
+  document.querySelectorAll('#idea-tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.filter === f)));
+  renderIdeas();
+}
+document.querySelectorAll('#idea-tabs button').forEach((b) => b.addEventListener('click', () => setIdeaFilter(b.dataset.filter)));
+
+function weekKey(iso) {
+  const d = new Date(`${iso}T12:00:00Z`);
+  const monday = new Date(d.getTime() - ((d.getUTCDay() + 6) % 7) * 86_400_000);
+  return monday.toISOString().slice(0, 10);
+}
+
+function renderIdeas() {
+  document.querySelectorAll('#idea-tabs button').forEach((b) => {
+    const n = ideasState.ideas.filter((i) => i.status === b.dataset.filter).length;
+    b.replaceChildren(b.textContent.replace(/\s*\d+$/, ''), el('span', { class: 'count', text: String(n) }));
+  });
+  const list = $('ideas');
+  const ideas = ideasState.ideas
+    .filter((i) => i.status === ideasState.filter)
+    .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  if (!ideas.length) {
+    list.replaceChildren(el('div', { class: 'card empty', text: {
+      pending: 'Nenhuma pauta aguardando. Gere um calendário ao lado.',
+      approved: 'Nenhuma pauta aprovada ainda.',
+      rejected: 'Nenhuma pauta recusada.',
+    }[ideasState.filter] }));
+    return;
+  }
+  const groups = new Map();
+  for (const i of ideas) {
+    const k = weekKey(i.date);
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(i);
+  }
+  list.replaceChildren(...[...groups].map(([k, items]) =>
+    el('section', { class: 'week' },
+      el('h3', { text: `Semana de ${fmtDate(k)}` }),
+      el('div', { class: 'week-list' }, ...items.map(ideaCard)),
+    ),
+  ));
+}
+
+function ideaCard(idea) {
+  const d = new Date(`${idea.date}T12:00:00Z`);
+  const pending = idea.status === 'pending';
+  const tags = idea.hashtags.map((h) => (h.startsWith('#') ? h : `#${h}`)).join(' ');
+  const captionInput = el('textarea', { rows: '8', 'aria-label': 'Legenda da pauta' });
+  captionInput.value = idea.caption;
+  captionInput.disabled = !pending;
+  const tagsInput = el('input', { type: 'text', 'aria-label': 'Hashtags da pauta' });
+  tagsInput.value = tags;
+  tagsInput.disabled = !pending;
+  const msg = el('p', { class: 'msg', role: 'status' });
+
+  async function act(action) {
+    msg.className = 'msg';
+    msg.replaceChildren(...spinnerText('Salvando…'));
+    try {
+      const body = { action };
+      if (pending) {
+        body.caption = captionInput.value;
+        body.hashtags = tagsInput.value.split(/\s+/).filter(Boolean);
+      }
+      const { idea: updated } = await api(`/api/ideas?id=${encodeURIComponent(idea.id)}`, { method: 'PATCH', body });
+      Object.assign(idea, updated);
+      if (action === 'approve') {
+        await loadPosts();
+        setGenMsg(`"${idea.title}" aprovada. O rascunho está na aba Posts esperando a arte.`, 'ok');
+      }
+      renderIdeas();
+    } catch (err) {
+      msg.className = 'msg bad';
+      msg.textContent = err.message;
+    }
+  }
+
+  const buttons = el('div', { class: 'buttons' });
+  if (pending) {
+    buttons.append(
+      el('button', { type: 'button', class: 'btn small accent', text: 'Aprovar', onclick: () => act('approve') }),
+      el('button', { type: 'button', class: 'btn small', text: 'Recusar', onclick: () => act('reject') }),
+    );
+  } else {
+    if (idea.status === 'approved' && idea.postId) {
+      buttons.append(el('button', {
+        type: 'button', class: 'btn small primary', text: 'Abrir rascunho',
+        onclick: async () => {
+          await loadPosts();
+          const post = state.posts.find((p) => p.id === idea.postId);
+          setView('posts');
+          if (post && post.status !== 'published' && post.status !== 'processing') editPost(post);
+          else if (!post) setMsg('O rascunho dessa pauta foi excluído. Reabra e aprove de novo para recriá-lo.', 'bad');
+        },
+      }));
+    }
+    buttons.append(el('button', { type: 'button', class: 'btn small', text: 'Voltar para aprovação', onclick: () => act('reopen') }));
+  }
+  buttons.append(el('button', {
+    type: 'button', class: 'btn small danger', text: 'Excluir',
+    onclick: async () => {
+      if (!confirm('Excluir esta pauta?')) return;
+      try {
+        await api(`/api/ideas?id=${encodeURIComponent(idea.id)}`, { method: 'DELETE' });
+        ideasState.ideas = ideasState.ideas.filter((i) => i.id !== idea.id);
+        renderIdeas();
+      } catch (err) { msg.className = 'msg bad'; msg.textContent = err.message; }
+    },
+  }));
+
+  const outline = idea.outline.length > 1
+    ? el('ol', {}, ...idea.outline.map((o) => el('li', { text: o })))
+    : el('p', { text: idea.outline[0] || '' });
+
+  return el('article', { class: 'card idea' },
+    el('div', { class: 'idea-head' },
+      el('div', { class: 'day' },
+        el('b', { text: WEEKDAYS[d.getUTCDay()] }),
+        el('span', { text: idea.date.slice(8, 10) + '/' + idea.date.slice(5, 7) }),
+        el('small', { text: idea.time }),
+      ),
+      el('div', {},
+        el('div', { class: 'chips' }, el('span', { class: 'chip', text: KIND_LABEL[idea.format] || idea.format }), el('span', { class: 'chip', text: idea.pillar })),
+        el('h4', { text: idea.title }),
+        el('p', { class: 'hook', text: `“${idea.hook}”` }),
+      ),
+    ),
+    el('details', {},
+      el('summary', { text: 'Ver pauta completa' }),
+      el('div', { class: 'block' }, el('b', { text: 'Por que agora' }), el('p', { text: idea.rationale })),
+      el('div', { class: 'block' }, el('b', { text: idea.format === 'REELS' ? 'Roteiro (cenas)' : idea.format === 'CAROUSEL' ? 'Roteiro (slides)' : 'Conteúdo' }), outline),
+      el('div', { class: 'block' }, el('b', { text: 'Direção visual' }), el('p', { text: idea.visual })),
+      idea.format !== 'STORY' ? el('div', { class: 'block' }, el('b', { text: pending ? 'Legenda (pode editar antes de aprovar)' : 'Legenda' }), captionInput) : null,
+      idea.format !== 'STORY' ? el('div', { class: 'block' }, el('b', { text: 'Hashtags' }), tagsInput) : null,
+      el('div', { class: 'block' }, el('b', { text: 'Tendência de referência' }), el('p', { text: idea.trend }),
+        idea.sourceUrls.length ? el('ul', {}, ...idea.sourceUrls.map((u) => el('li', {}, safeLink(u)))) : null),
+    ),
+    buttons,
+    msg,
+  );
+}
+
 // Atualiza a fila periodicamente para mostrar o que o agendador publicou.
 setInterval(() => { if (!$('app').hidden && document.visibilityState === 'visible') loadPosts(); }, 60_000);
 

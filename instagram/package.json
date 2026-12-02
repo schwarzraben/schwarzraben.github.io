@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
     "@upstash/redis": "^1.41.1",
     "@vercel/blob": "^2.9.0",
     "@vercel/schedules": "^0.0.3"

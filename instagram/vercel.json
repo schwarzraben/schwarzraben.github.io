@@ -6,10 +6,17 @@
   "functions": {
     "api/publish.ts": {
       "maxDuration": 300,
-      "experimentalTriggers": [{ "type": "schedule/v1beta" }]
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
     },
     "api/publish-now.ts": {
       "maxDuration": 120
+    },
+    "api/ai.ts": {
+      "maxDuration": 300
     }
   },
   "schedules": {
