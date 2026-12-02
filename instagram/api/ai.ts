@@ -1,6 +1,7 @@
 import { requireAuth } from '../lib/auth.js';
 import { error, json, readJson } from '../lib/http.js';
-import { planWeek, researchTrends, writeCaptions } from '../lib/ai.js';
+import { analyzeAds, planWeek, researchTrends, writeCaptions } from '../lib/ai.js';
+import { PERIODS, adAccountId, adsReport, type Period } from '../lib/meta-ads.js';
 import { feedback, getBrand, getResearch, saveIdea, saveResearch, weekSlots, type Idea } from '../lib/ideas.js';
 
 const BLOB = /^https:\/\/[a-z0-9]+\.public\.blob\.vercel-storage\.com\//;
@@ -9,6 +10,7 @@ const BLOB = /^https:\/\/[a-z0-9]+\.public\.blob\.vercel-storage\.com\//;
  * POST /api/ai?step=research  { startDate, weeks, notes }  → pesquisa + datas por semana
  * POST /api/ai?step=plan      { researchId, slots, notes } → pautas de uma semana
  * POST /api/ai?step=caption   { kind, imageUrls, notes, hasVideo } → 3 legendas
+ * POST /api/ai?step=ads       { period }                  → diagnóstico dos anúncios
  * Cada passo é uma requisição separada para caber no limite de tempo da função.
  */
 export async function POST(request: Request) {
@@ -79,6 +81,21 @@ export async function POST(request: Request) {
         hasVideo: Boolean(body.hasVideo),
       });
       return json({ options });
+    }
+
+    if (step === 'ads') {
+      if (!adAccountId()) return error('Conecte a conta de anúncios primeiro (META_AD_ACCOUNT_ID).');
+      const period: Period = PERIODS.includes(body.period) ? body.period : 'last_30d';
+      const r = await adsReport(period);
+      if (!r.totals.spend) return error('Não há gasto com anúncios nesse período para analisar.');
+      // Envia só o necessário para a análise.
+      const slim = {
+        period: r.period, since: r.since, until: r.until, totals: r.totals,
+        platforms: r.platforms, positions: r.positions.slice(0, 12), ages: r.ages, genders: r.genders,
+        regions: r.regions.slice(0, 8), campaigns: r.campaigns.slice(0, 12),
+      };
+      const analysis = await analyzeAds({ brand: await getBrand(), report: slim });
+      return json({ analysis, period });
     }
 
     return error('Passo inválido.', 404);

@@ -2,148 +2,189 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Painel Instagram</title>
+  <meta name="theme-color" content="#F3F4EE" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0E0F0C" media="(prefers-color-scheme: dark)" />
+  <title>Still · Painel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
+  <!-- ============ Login ============ -->
   <main id="login" class="login" hidden>
-    <form id="login-form" class="card login-card">
-      <h1>Painel Instagram</h1>
-      <p class="muted">Entre com a senha de administrador.</p>
+    <form id="login-form" class="login-card">
+      <div class="brand-mark" aria-hidden="true">S</div>
+      <h1>Bem-vindo de volta</h1>
+      <p class="muted">Painel de conteúdo e anúncios da Still.</p>
       <label for="password">Senha</label>
       <input id="password" type="password" autocomplete="current-password" required />
-      <button class="btn primary" type="submit">Entrar</button>
+      <button class="btn lime block" type="submit">Entrar</button>
       <p id="login-error" class="error" role="alert"></p>
     </form>
   </main>
 
-  <div id="app" hidden>
-    <header class="topbar">
-      <div class="account" id="account"><span class="muted">Carregando conta…</span></div>
-      <nav class="views" id="views" aria-label="Seções">
-        <button type="button" data-view="posts" aria-current="page">Posts</button>
-        <button type="button" data-view="calendar">Calendário IA</button>
-      </nav>
-      <button class="btn ghost" id="logout" type="button">Sair</button>
-    </header>
+  <!-- ============ App ============ -->
+  <div id="app" class="shell" hidden>
+    <aside class="sidebar" aria-label="Menu">
+      <div class="side-brand"><span class="brand-mark" aria-hidden="true">S</span><span>Still</span></div>
+      <nav class="nav" id="nav"></nav>
+      <button class="nav-item" id="logout" type="button"><span data-icon="logout"></span><span>Sair</span></button>
+    </aside>
 
-    <main class="layout" id="posts-view">
-      <section class="card composer" aria-labelledby="composer-title">
-        <div class="composer-head">
-          <h2 id="composer-title">Novo post</h2>
-          <button class="btn ghost small" id="cancel-edit" type="button" hidden>Cancelar edição</button>
+    <div class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="page-eyebrow"></p>
+          <h1 id="page-title">Início</h1>
         </div>
+        <div class="account" id="account"></div>
+      </header>
 
-        <fieldset class="kinds" id="kinds">
-          <legend>Formato</legend>
-          <label><input type="radio" name="kind" value="FEED" checked /> Feed</label>
-          <label><input type="radio" name="kind" value="CAROUSEL" /> Carrossel</label>
-          <label><input type="radio" name="kind" value="REELS" /> Reels</label>
-          <label><input type="radio" name="kind" value="STORY" /> Story</label>
-        </fieldset>
-        <p class="hint" id="kind-hint"></p>
+      <!-- Início -->
+      <section class="page" data-page="home" id="home"></section>
 
-        <label class="drop" id="drop">
-          <input type="file" id="files" accept="image/*,video/mp4,video/quicktime" multiple hidden />
-          <span><strong>Clique ou arraste</strong> fotos e vídeos aqui</span>
-          <span class="muted small">Fotos são convertidas para JPEG automaticamente.</span>
-        </label>
-        <ul class="thumbs" id="thumbs"></ul>
-        <p class="warn" id="media-warn"></p>
+      <!-- Posts -->
+      <section class="page" data-page="posts" hidden>
+        <div class="layout">
+          <section class="card composer" aria-labelledby="composer-title">
+            <div class="composer-head">
+              <h2 id="composer-title">Novo post</h2>
+              <button class="btn ghost small" id="cancel-edit" type="button" hidden>Cancelar edição</button>
+            </div>
 
-        <div class="field" id="caption-field">
-          <label for="caption">Legenda</label>
-          <textarea id="caption" rows="6" maxlength="2200" placeholder="Escreva a legenda, hashtags e menções…"></textarea>
-          <div class="caption-tools">
-            <button class="btn small" id="ai-caption" type="button">✨ Gerar legenda com IA</button>
-            <div class="counter" id="counter">0 / 2200 · 0 / 30 hashtags</div>
-          </div>
-          <p class="hint">A IA olha as fotos enviadas e usa o que estiver escrito acima como ideia.</p>
-          <div class="caption-options" id="caption-options"></div>
+            <fieldset class="segmented" id="kinds">
+              <legend>Formato</legend>
+              <label><input type="radio" name="kind" value="FEED" checked /><span>Feed</span></label>
+              <label><input type="radio" name="kind" value="CAROUSEL" /><span>Carrossel</span></label>
+              <label><input type="radio" name="kind" value="REELS" /><span>Reels</span></label>
+              <label><input type="radio" name="kind" value="STORY" /><span>Story</span></label>
+            </fieldset>
+            <p class="hint" id="kind-hint"></p>
+
+            <label class="drop" id="drop">
+              <input type="file" id="files" accept="image/*,video/mp4,video/quicktime" multiple hidden />
+              <span class="drop-icon" data-icon="upload"></span>
+              <span><strong>Toque ou arraste</strong> fotos e vídeos</span>
+              <span class="muted small">Fotos viram JPEG automaticamente</span>
+            </label>
+            <ul class="thumbs" id="thumbs"></ul>
+            <p class="warn" id="media-warn"></p>
+
+            <div class="field" id="caption-field">
+              <label for="caption">Legenda</label>
+              <textarea id="caption" rows="6" maxlength="2200" placeholder="Escreva a legenda, ou só a ideia, e peça para a IA…"></textarea>
+              <div class="caption-tools">
+                <button class="btn soft small" id="ai-caption" type="button"><span data-icon="sparkles"></span>Gerar legenda com IA</button>
+                <div class="counter" id="counter">0 / 2200 · 0 / 30 hashtags</div>
+              </div>
+              <div class="caption-options" id="caption-options"></div>
+            </div>
+
+            <div class="field">
+              <label for="when">Data e hora da publicação</label>
+              <input type="datetime-local" id="when" />
+              <p class="hint">O agendador roda a cada 15 minutos; o post sai até ~30 min depois do horário.</p>
+            </div>
+
+            <div class="actions">
+              <button class="btn" id="save-draft" type="button">Salvar rascunho</button>
+              <button class="btn dark" id="schedule" type="button">Agendar</button>
+              <button class="btn lime" id="publish-now" type="button">Publicar agora</button>
+            </div>
+            <p id="composer-msg" class="msg" role="status"></p>
+          </section>
+
+          <section class="queue" aria-labelledby="queue-title">
+            <div class="section-head">
+              <h2 id="queue-title">Seus posts</h2>
+              <div class="pills" role="tablist" id="tabs">
+                <button role="tab" data-filter="queue" aria-selected="true">Fila</button>
+                <button role="tab" data-filter="draft">Rascunhos</button>
+                <button role="tab" data-filter="published">Publicados</button>
+                <button role="tab" data-filter="failed">Falhas</button>
+              </div>
+            </div>
+            <ul class="posts" id="posts"></ul>
+          </section>
         </div>
-
-        <div class="field">
-          <label for="when">Data e hora da publicação</label>
-          <input type="datetime-local" id="when" />
-          <p class="hint">Horário do seu navegador. O agendador roda a cada 15 minutos, então o post sai até ~30 min depois do horário escolhido.</p>
-        </div>
-
-        <div class="actions">
-          <button class="btn" id="save-draft" type="button">Salvar rascunho</button>
-          <button class="btn primary" id="schedule" type="button">Agendar</button>
-          <button class="btn accent" id="publish-now" type="button">Publicar agora</button>
-        </div>
-        <p id="composer-msg" class="msg" role="status"></p>
       </section>
 
-      <section class="queue" aria-labelledby="queue-title">
-        <div class="queue-head">
-          <h2 id="queue-title">Posts</h2>
-          <div class="tabs" role="tablist" id="tabs">
-            <button role="tab" data-filter="queue" aria-selected="true">Fila</button>
-            <button role="tab" data-filter="draft">Rascunhos</button>
-            <button role="tab" data-filter="published">Publicados</button>
-            <button role="tab" data-filter="failed">Falhas</button>
-          </div>
-        </div>
-        <ul class="posts" id="posts"></ul>
-      </section>
-    </main>
+      <!-- Calendário geral -->
+      <section class="page" data-page="calendar" id="calendar" hidden></section>
 
-    <main class="cal" id="calendar-view" hidden>
-      <section class="card gen" aria-labelledby="gen-title">
-        <h2 id="gen-title">Gerar calendário com IA</h2>
-        <p class="hint">A IA pesquisa na web tendências de design gráfico, identidade visual e branding e propõe 3 pautas por semana (segunda, quarta e sexta). Nada é publicado sem a sua aprovação.</p>
-        <div class="gen-grid">
-          <div class="field">
-            <label for="gen-start">Começar em</label>
-            <input type="date" id="gen-start" />
-          </div>
-          <div class="field">
-            <label for="gen-weeks">Período</label>
-            <select id="gen-weeks">
-              <option value="1">1 semana · 3 pautas</option>
-              <option value="2" selected>2 semanas · 6 pautas</option>
-              <option value="4">4 semanas · 12 pautas</option>
-            </select>
-          </div>
+      <!-- Pautas IA -->
+      <section class="page" data-page="ideas" hidden>
+        <div class="cal-ai">
+          <section class="card gen" aria-labelledby="gen-title">
+            <div class="gen-hero">
+              <span class="chip-icon" data-icon="sparkles"></span>
+              <h2 id="gen-title">Gerar pautas com IA</h2>
+              <p>Pesquisa tendências de design gráfico, identidade visual e branding na web e propõe 3 pautas por semana. Nada sai sem a sua aprovação.</p>
+            </div>
+            <div class="gen-grid">
+              <div class="field">
+                <label for="gen-start">Começar em</label>
+                <input type="date" id="gen-start" />
+              </div>
+              <div class="field">
+                <label for="gen-weeks">Período</label>
+                <select id="gen-weeks">
+                  <option value="1">1 semana · 3 pautas</option>
+                  <option value="2" selected>2 semanas · 6 pautas</option>
+                  <option value="4">4 semanas · 12 pautas</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="gen-notes">Observações para esta rodada</label>
+              <textarea id="gen-notes" rows="2" placeholder="Ex.: focar em clínicas; divulgar o pacote de identidade visual…"></textarea>
+            </div>
+            <button class="btn lime block" id="gen-run" type="button"><span data-icon="sparkles"></span>Pesquisar tendências e gerar</button>
+            <p class="msg" id="gen-msg" role="status"></p>
+            <details id="research-box" hidden>
+              <summary>Última pesquisa de tendências</summary>
+              <div id="research" class="research"></div>
+            </details>
+            <details id="brand-box">
+              <summary>Contexto da marca usado pela IA</summary>
+              <p class="hint">O que a Still faz, para quem e com qual tom. Vale para pautas, legendas e análise de anúncios.</p>
+              <textarea id="brand" rows="12"></textarea>
+              <div class="actions">
+                <button class="btn small" id="brand-save" type="button">Salvar contexto</button>
+                <button class="btn ghost small" id="brand-reset" type="button">Restaurar padrão</button>
+              </div>
+            </details>
+          </section>
+
+          <section class="ideas-wrap" aria-labelledby="ideas-title">
+            <div class="section-head">
+              <h2 id="ideas-title">Pautas para aprovar</h2>
+              <div class="pills" role="tablist" id="idea-tabs">
+                <button role="tab" data-filter="pending" aria-selected="true">Aguardando</button>
+                <button role="tab" data-filter="approved">Aprovadas</button>
+                <button role="tab" data-filter="rejected">Recusadas</button>
+              </div>
+            </div>
+            <div id="ideas" class="ideas"></div>
+          </section>
         </div>
-        <div class="field">
-          <label for="gen-notes">Observações para esta rodada (opcional)</label>
-          <textarea id="gen-notes" rows="2" placeholder="Ex.: focar em clínicas e consultórios; divulgar o pacote de identidade visual…"></textarea>
-        </div>
-        <button class="btn accent" id="gen-run" type="button">Pesquisar tendências e gerar pautas</button>
-        <p class="msg" id="gen-msg" role="status"></p>
-        <details id="research-box" hidden>
-          <summary>Última pesquisa de tendências</summary>
-          <div id="research" class="research"></div>
-        </details>
-        <details id="brand-box">
-          <summary>Contexto da marca usado pela IA</summary>
-          <p class="hint">Descreva a Still, o público e o tom de voz. A IA usa este texto em todas as pautas e legendas.</p>
-          <textarea id="brand" rows="12"></textarea>
-          <div class="actions">
-            <button class="btn small" id="brand-save" type="button">Salvar contexto</button>
-            <button class="btn small ghost" id="brand-reset" type="button">Restaurar padrão</button>
-          </div>
-        </details>
       </section>
 
-      <section class="ideas-wrap" aria-labelledby="ideas-title">
-        <div class="queue-head">
-          <h2 id="ideas-title">Pautas para aprovar</h2>
-          <div class="tabs" role="tablist" id="idea-tabs">
-            <button role="tab" data-filter="pending" aria-selected="true">Aguardando</button>
-            <button role="tab" data-filter="approved">Aprovadas</button>
-            <button role="tab" data-filter="rejected">Recusadas</button>
-          </div>
-        </div>
-        <div id="ideas" class="ideas"></div>
-      </section>
-    </main>
+      <!-- Anúncios -->
+      <section class="page" data-page="ads" id="ads" hidden></section>
+
+      <!-- Finanças -->
+      <section class="page" data-page="finance" id="finance" hidden></section>
+    </div>
+
+    <nav class="tabbar" id="tabbar" aria-label="Menu"></nav>
   </div>
+
+  <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script type="module" src="/app.js"></script>
 </body>

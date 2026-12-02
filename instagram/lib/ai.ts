@@ -304,3 +304,86 @@ Cada opção com uma abordagem diferente (por exemplo: educativa, bastidores/pro
     throw friendly(e);
   }
 }
+
+// ---------------------------------------------------------------- Análise de anúncios
+
+export interface AdsAnalysis {
+  headline: string;
+  findings: { title: string; detail: string; tone: 'good' | 'warn' | 'bad' }[];
+  actions: { title: string; detail: string; priority: 'alta' | 'média' | 'baixa' }[];
+  audience: string;
+}
+
+const ADS_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['headline', 'findings', 'actions', 'audience'],
+  properties: {
+    headline: { type: 'string', description: 'Resumo em uma frase de como os anúncios estão indo' },
+    findings: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['title', 'detail', 'tone'],
+        properties: {
+          title: { type: 'string' },
+          detail: { type: 'string', description: 'O que os números mostram, citando os valores' },
+          tone: { type: 'string', enum: ['good', 'warn', 'bad'] },
+        },
+      },
+    },
+    actions: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['title', 'detail', 'priority'],
+        properties: {
+          title: { type: 'string', description: 'Ação concreta, no imperativo' },
+          detail: { type: 'string', description: 'Como fazer no Gerenciador de Anúncios e o efeito esperado' },
+          priority: { type: 'string', enum: ['alta', 'média', 'baixa'] },
+        },
+      },
+    },
+    audience: { type: 'string', description: 'Público recomendado para os próximos anúncios (idade, gênero, região, posicionamentos)' },
+  },
+} as const;
+
+/** Lê o relatório de anúncios e devolve diagnóstico e ações para gastar melhor. */
+export async function analyzeAds(opts: { brand: string; report: unknown; finance?: unknown }): Promise<AdsAnalysis> {
+  const prompt = `<marca>
+${opts.brand}
+</marca>
+
+<relatorio_de_anuncios_meta>
+${JSON.stringify(opts.report)}
+</relatorio_de_anuncios_meta>
+${opts.finance ? `\n<financas>\n${JSON.stringify(opts.finance)}\n</financas>\n` : ''}
+Você é gestor de tráfego pago do estúdio. Analise o relatório acima (valores em reais; "conversations" são conversas iniciadas no direct/WhatsApp, "linkClicks" são cliques no link, "leads" são cadastros).
+
+Entregue:
+- headline: uma frase direta sobre o desempenho no período.
+- findings: 3 a 6 achados baseados nos números (onde o dinheiro rende e onde está sendo desperdiçado: posicionamentos, idades, gênero, regiões, campanhas, frequência, custo por resultado). Cite os valores.
+- actions: 3 a 5 ações práticas para gastar melhor no próximo ciclo, em ordem de prioridade. Explique onde mexer no Gerenciador de Anúncios.
+- audience: o público que você recomendaria agora.
+
+Regras: português do Brasil, linguagem simples para quem não é especialista em tráfego, nada de inventar números que não estão no relatório. Se houver pouco volume de dados para concluir algo, diga isso.`;
+
+  try {
+    const message = await ai()
+      .beta.messages.stream({
+        model: MODEL,
+        max_tokens: 16000,
+        betas: BETAS,
+        fallbacks: 'default',
+        output_config: { effort: 'medium', format: { type: 'json_schema', schema: ADS_SCHEMA } },
+        messages: [{ role: 'user', content: prompt }],
+      })
+      .finalMessage();
+    checkStop(message);
+    return JSON.parse(textOf(message)) as AdsAnalysis;
+  } catch (e) {
+    throw friendly(e);
+  }
+}

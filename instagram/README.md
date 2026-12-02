@@ -4,6 +4,9 @@ Você sobe fotos e vídeos, escreve a legenda e escolhe a data. O sistema public
 
 ## O que faz
 
+Seções: **Início** (resumo), **Posts**, **Calendário** (mês inteiro), **Pautas IA**, **Anúncios** (posicionamentos, idades, gênero, regiões, campanhas e diagnóstico da IA) e **Finanças** (gasto da Meta por plataforma, entradas e saídas, orçamento e retorno).
+
+
 - **Formatos:** Feed (foto), Carrossel (2 a 10 fotos/vídeos), Reels e Story.
 - **Fila:** rascunho → agendado → publicando → publicado (ou falhou, com o motivo).
 - **Publicar agora** ou **agendar** para data e hora.
@@ -60,6 +63,10 @@ Pré-requisito: conta do Instagram **Comercial ou Criador**, ligada a uma **Pág
    | `META_ACCESS_TOKEN` | token do passo 1.2 (marque como **Sensitive**) |
    | `IG_USER_ID` | ID do passo 1.3 |
    | `GRAPH_API_VERSION` | opcional; padrão `v23.0` |
+   | `META_AD_ACCOUNT_ID` | ID da conta de anúncios (só os números) — libera as abas Anúncios e Finanças |
+   | `ANTHROPIC_API_KEY` | chave da API da Anthropic — libera pautas, legendas e análise de anúncios com IA |
+
+   Para Anúncios/Finanças, o token da Meta precisa também da permissão `ads_read` e a conta de anúncios precisa estar atribuída ao Usuário do sistema.
 
 4. Faça o deploy. Em **Project → Schedules**, o `instagram-publisher` deve aparecer ativo. Use **Run Schedule** para testar na hora.
 

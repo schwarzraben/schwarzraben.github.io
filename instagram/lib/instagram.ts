@@ -25,7 +25,7 @@ function base(): string {
   return `https://graph.facebook.com/${version}`;
 }
 
-async function call<T>(method: 'GET' | 'POST', path: string, params: Record<string, string> = {}): Promise<T> {
+export async function call<T>(method: 'GET' | 'POST', path: string, params: Record<string, string> = {}): Promise<T> {
   const body = new URLSearchParams({ ...params, access_token: env('META_ACCESS_TOKEN') });
   const url = method === 'GET' ? `${base()}/${path}?${body}` : `${base()}/${path}`;
   let res: Response;
