@@ -1,5 +1,5 @@
 // Cache para funcionar offline na academia. Mude a versão ao publicar alterações.
-const CACHE = 'treino-v1';
+const CACHE = 'treino-v2';
 const FILES = ['./', 'index.html', 'app.js', 'manifest.webmanifest', 'icon.svg', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
@@ -10,6 +10,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   e.respondWith(fetch(e.request).then(r => {
-    const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r;
+    // não guarda erros nem a tela de login
+    if (r.ok && !r.headers.get('x-treino-login')) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
+    return r;
   }).catch(() => caches.match(e.request, { ignoreSearch: true })));
 });
