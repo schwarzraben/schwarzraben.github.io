@@ -34,18 +34,19 @@ function loginPage(error) {
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
 <title>Entrar · Treino</title>
 <style>
-:root{--bg:#f6f5f2;--card:#fff;--ink:#1c1b19;--muted:#6b6862;--line:#e3e0d9;--accent:#1f1f1f;--accent-ink:#fff;--bad:#b91c1c}
-@media (prefers-color-scheme:dark){:root{--bg:#141413;--card:#1e1d1b;--ink:#f1efe9;--muted:#a19d95;--line:#33312d;--accent:#f1efe9;--accent-ink:#141413;--bad:#f87171}}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:20px}
-form{width:100%;max-width:340px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
-h1{margin:0 0 4px;font-size:22px}p{margin:0 0 18px;color:var(--muted);font-size:14px}
-input,button{font:inherit;width:100%;min-height:48px;border-radius:10px;padding:10px 12px}
-input{border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:12px}
-button{border:0;background:var(--accent);color:var(--accent-ink);font-weight:600;cursor:pointer}
+:root{--bg:#0c0d0b;--card:#161714;--ink:#f3f4ef;--muted:#9a9c92;--line:#2c2d28;--lime:#d4ff3a;--lime-ink:#0c0d0b;--bad:#ff6b6b}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:20px;color-scheme:dark}
+form{width:100%;max-width:360px;background:var(--card);border-radius:26px;padding:28px 24px}
+.logo{width:56px;height:56px;border-radius:18px;background:var(--lime);display:grid;place-items:center;margin-bottom:18px}
+h1{margin:0 0 4px;font-size:28px;font-weight:800;letter-spacing:-.035em}p{margin:0 0 20px;color:var(--muted);font-size:14px}
+input,button{font:inherit;width:100%;min-height:50px;border-radius:999px;padding:10px 18px}
+input{border:1px solid var(--line);background:#1f201c;color:var(--ink);margin-bottom:12px}input:focus{outline:none;border-color:var(--lime)}
+button{border:0;background:var(--lime);color:var(--lime-ink);font-weight:700;cursor:pointer}
 .err{color:var(--bad);font-size:14px;margin:-4px 0 12px}
 </style></head><body>
 <form method="post" action="/__login">
-<h1>Treino</h1><p>Digite a senha para acessar o app.</p>
+<div class="logo"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0c0d0b" stroke-width="2.4" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg></div>
+<h1>Bora treinar</h1><p>Digite a senha para entrar no seu app.</p>
 <input type="password" name="password" placeholder="Senha" autocomplete="current-password" autofocus required aria-label="Senha">
 ${error ? '<div class="err">Senha incorreta. Tente de novo.</div>' : ''}
 <button type="submit">Entrar</button>
