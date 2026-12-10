@@ -137,6 +137,7 @@ nav.tabs button svg{width:22px;height:22px}
 nav.tabs button.on{color:var(--lime)}
 nav.tabs .fab{width:58px;height:58px;border-radius:50%;background:var(--lime);color:var(--lime-ink);justify-self:center;padding:0;justify-content:center;box-shadow:0 0 0 6px rgba(212,255,58,.12)}
 nav.tabs .fab svg{width:26px;height:26px}
+nav.tabs .fab,nav.tabs .fab.on{color:var(--lime-ink)}
 
 /* gráfico */
 .chart{position:relative}
@@ -162,6 +163,51 @@ th{color:var(--muted);font-weight:600;font-size:12px}
 .badge b{display:block;font-size:13px}
 .badge span{font-size:11px;color:var(--muted)}
 .badge:not(.on) b{color:var(--muted)}
+
+/* água */
+.water-hero{position:relative;width:210px;height:210px;margin:4px auto 16px}
+.water-hero svg{width:100%;height:100%;display:block}
+.wcenter{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.wcenter b{font-size:38px;font-weight:850;letter-spacing:-.04em;line-height:1}
+.wcenter span{font-size:13px;color:var(--muted);margin-top:4px}
+.wcenter em{font-style:normal;font-size:13px;font-weight:700;margin-top:6px}
+.qadd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.qadd button{background:var(--s1);border:0;border-radius:18px;padding:12px 4px;color:var(--ink);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+.qadd button svg{color:var(--lime);width:22px;height:22px}
+.qadd button b{font-size:16px;font-weight:800}
+.qadd button span{font-size:11px;color:var(--muted)}
+.qadd button:active{transform:scale(.95);background:var(--s2)}
+.notes{margin:0;padding-left:18px;font-size:14px;line-height:1.55}
+.notes li+li{margin-top:6px}
+.tl{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.tl:first-child{border-top:0}
+.tl b{font-variant-numeric:tabular-nums;width:52px}
+.wbars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:150px;align-items:end}
+.wcol{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.wcol .fill{width:100%;max-width:34px;background:var(--s3);border-radius:8px 8px 4px 4px;min-height:4px}
+.wcol .fill.ok{background:var(--lime)}
+.wcol .mark{position:absolute;left:6%;right:6%;border-top:2px dashed var(--faint)}
+.wcol .v{font-size:11px;color:var(--muted);margin-bottom:4px;font-variant-numeric:tabular-nums}
+.wlab{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;text-align:center;font-size:12px;color:var(--muted);margin-top:6px}
+.wlab .t{color:var(--lime);font-weight:700}
+/* dieta */
+.meal .time{font-size:12px;color:var(--lime);font-weight:750;letter-spacing:.04em}
+.meal.eaten{box-shadow:inset 0 0 0 2px var(--lime)}
+.food{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:14px;border-top:1px dashed var(--line)}
+.food:first-child{border-top:0}
+.food span:last-child{color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.month{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.month:first-child{border-top:0}
+.month .m{width:46px;height:46px;border-radius:14px;background:var(--s2);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.month.cur .m{background:var(--lime);color:var(--lime-ink)}
+.month.done .m{background:var(--lime-soft);color:var(--lime)}
+.month .check{width:42px;height:42px}
+.month.done .check{background:var(--lime);color:var(--lime-ink)}
+.swap{display:grid;grid-template-columns:1fr 22px 1fr;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.swap:first-child{border-top:0}
+.swap .arrow{color:var(--lime);text-align:center;font-weight:800}
+.swap small{display:block;color:var(--muted);font-size:12px}
+.ffbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 
 .empty{text-align:center;padding:40px 14px;color:var(--muted)}
 details>summary{cursor:pointer;list-style:none}
@@ -194,9 +240,9 @@ details>summary::-webkit-details-marker{display:none}
 <nav class="tabs" aria-label="Seções">
   <button data-tab="hoje" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Hoje</button>
   <button data-tab="treinos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Treinos</button>
-  <button class="fab" id="fab" aria-label="Treinar agora"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></button>
+  <button class="fab" data-tab="agua" aria-label="Água"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5s7.5 8 7.5 12.8a7.5 7.5 0 0 1-15 0C4.5 10.5 12 2.5 12 2.5z"/></svg></button>
+  <button data-tab="dieta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 1-3 3.5-3 6.5V13h3v8"/></svg>Dieta</button>
   <button data-tab="evolucao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M5 16l4-5 4 3 6-8"/></svg>Evolução</button>
-  <button data-tab="perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Perfil</button>
 </nav>
 
 <datalist id="exlib"></datalist>

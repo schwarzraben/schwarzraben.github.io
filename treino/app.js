@@ -140,14 +140,18 @@ const TIPS = [
   'Braço forte + menos gordura = definição aparecendo. Mantenha a carga subindo mesmo no déficit.',
   'Pernas são os maiores músculos do corpo: treiná-las pesado gasta mais energia e equilibra o físico.',
   'Se a carga travar por 3 treinos, o app sugere reduzir um pouco. Isso não é regredir: é recuperar para voltar a subir.',
-  'Prepare as refeições da semana com antecedência. Quem planeja come melhor nos dias corridos.'
+  'Prepare as refeições da semana com antecedência. Quem planeja come melhor nos dias corridos.',
+  'Da nutri: monte o prato com metade de salada e legumes, um quarto de proteína e um quarto de arroz, cuscuz ou aipim.',
+  'Da nutri: sentiu vontade de fast food? Beba um copo de água, espere 15 minutos e veja a aba Dieta › Trocas.',
+  'Da nutri: deixe frutas lavadas e à vista. O que está fácil de pegar é o que a gente come.',
+  'Da nutri: sede às vezes parece fome. Antes de beliscar, registre um copo de água.'
 ];
 
 /* ---------- estado ---------- */
 let state = load();
 function blank() {
   const p = TEMPLATES.seca.build();
-  return { version: 2, planName: p.name, workouts: p.workouts, schedule: p.schedule, sessions: [], active: null, profile: null, body: [], habits: {} };
+  return { version: 2, planName: p.name, workouts: p.workouts, schedule: p.schedule, sessions: [], active: null, profile: null, body: [], habits: {}, water: {}, meals: {}, fastfood: [], roadmap: {} };
 }
 function load() {
   let s = null;
@@ -157,7 +161,10 @@ function load() {
     const b = blank();
     return { ...b, sessions: s.sessions, active: null };
   }
-  return { ...blank(), ...s };
+  const st = { ...blank(), ...s };
+  // água antiga (só o total do dia) vira um registro
+  for (const [k, h] of Object.entries(st.habits || {})) if (h.water > 0 && !st.water[k]) { st.water[k] = [{ t: '12:00', ml: h.water }]; h.water = 0; }
+  return st;
 }
 function save() { localStorage.setItem(STORE, JSON.stringify(state)); }
 const H = (k = dayKey()) => (state.habits[k] ||= { water: 0, steps: 0, kcal: 0, prot: 0, cardio: false });
@@ -249,19 +256,13 @@ let tab = 'hoje', editing = null, evoTab = 'corpo', progressKey = null, progress
 function go(t) { tab = t; editing = null; render(); scrollTo(0, 0); }
 document.querySelectorAll('nav.tabs [data-tab]').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
 $('#avatar').onclick = () => go('perfil');
-$('#fab').onclick = () => {
-  if (state.active) return go('ativo');
-  const today = state.schedule[new Date().getDay()];
-  if (today?.kind === 'treino' && workoutById(today.id) && !trainedOn(dayKey(), today.id)) return startWorkout(today.id);
-  go('treinos'); toast('Escolha uma ficha para treinar');
-};
 
 function render() {
   if (tab === 'ativo' && !state.active) tab = 'hoje';
   document.querySelectorAll('nav.tabs [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   const name = state.profile?.name?.trim();
   $('#avatar').textContent = name ? name[0].toUpperCase() : '?';
-  ({ hoje: viewToday, treinos: viewWorkouts, evolucao: viewEvolution, perfil: viewProfile, ativo: viewActive })[tab]($('#view'));
+  ({ hoje: viewToday, treinos: viewWorkouts, evolucao: viewEvolution, perfil: viewProfile, ativo: viewActive, agua: viewWater, dieta: viewDiet })[tab]($('#view'));
 }
 function setHeader(t, s) { $('#title').textContent = t; $('#subtitle').textContent = s || ''; }
 
@@ -320,27 +321,27 @@ function viewToday(v) {
       <p class="small muted" style="margin:4px 0 12px">Com peso, altura e idade eu calculo suas calorias, proteína e água do dia.</p>
       <button class="btn lime sm" data-go="perfil">Completar perfil</button></div></div>`;
   } else {
-    const nd = Math.min(12, Math.round(g.water / 250)), filled = Math.round(h.water / 250);
+    const wa = waterAnalysis(k), inn = intake(k);
     const pct = (a, b) => Math.min(100, Math.round(a / b * 100));
     tiles = `<div class="tiles">
-      <div class="tile"><div class="lbl">Água <span>${ICON.drop.replace('<svg', '<svg width="16" height="16"')}</span></div>
-        <div class="val">${kg(h.water / 1000)}<small> / ${kg(g.water / 1000)} L</small></div>
-        <div class="drops">${Array.from({ length: nd }, (_, i) => `<button class="${i < filled ? 'on' : ''}" data-water="${i}" aria-label="${(i + 1) * 250} ml"></button>`).join('')}</div></div>
+      <div class="tile"><div class="lbl">Água <span class="${wa.tone}">${wa.status}</span></div>
+        <div class="val">${kg(wa.total / 1000)}<small> / ${kg(wa.goal / 1000)} L</small></div><div class="bar"><span style="width:${pct(wa.total, wa.goal)}%"></span></div>
+        <div class="add"><button class="btn lime" id="w250" style="flex:1;width:auto;padding:0 10px">+ 250 ml</button><button class="btn" id="wopen" aria-label="Abrir aba Água">›</button></div></div>
       <div class="tile"><div class="lbl">Passos <span>${pct(h.steps, g.steps)}%</span></div>
         <div class="val">${int(h.steps)}<small> / ${int(g.steps)}</small></div><div class="bar"><span style="width:${pct(h.steps, g.steps)}%"></span></div>
         <div class="add"><input inputmode="numeric" placeholder="Total hoje" id="stepsIn" aria-label="Passos de hoje"><button class="btn lime" id="stepsOk" aria-label="Salvar passos">✓</button></div></div>
       <div class="tile"><div class="lbl">Calorias <span>meta ${int(g.kcal)}</span></div>
-        <div class="val">${int(h.kcal)}<small> kcal</small></div><div class="bar"><span style="width:${pct(h.kcal, g.kcal)}%;${h.kcal > g.kcal ? 'background:var(--down)' : ''}"></span></div>
+        <div class="val">${int(inn.kcal)}<small> kcal</small></div><div class="bar"><span style="width:${pct(inn.kcal, g.kcal)}%;${inn.kcal > g.kcal ? 'background:var(--down)' : ''}"></span></div>
         <div class="add"><input inputmode="numeric" placeholder="+ kcal" id="kcalIn" aria-label="Adicionar calorias"><button class="btn lime" id="kcalOk" aria-label="Adicionar">+</button></div></div>
       <div class="tile"><div class="lbl">Proteína <span>meta ${g.prot} g</span></div>
-        <div class="val">${int(h.prot)}<small> g</small></div><div class="bar"><span style="width:${pct(h.prot, g.prot)}%"></span></div>
+        <div class="val">${int(inn.prot)}<small> g</small></div><div class="bar"><span style="width:${pct(inn.prot, g.prot)}%"></span></div>
         <div class="add"><input inputmode="numeric" placeholder="+ g" id="protIn" aria-label="Adicionar proteína"><button class="btn lime" id="protOk" aria-label="Adicionar">+</button></div></div>
     </div>
-    ${h.kcal || h.prot ? `<button class="btn ghost sm" style="margin-top:10px" id="zeroFood">Zerar calorias e proteína de hoje</button>` : ''}`;
+    ${h.kcal || h.prot ? `<button class="btn ghost sm" style="margin-top:10px" id="zeroFood">Zerar extras digitados hoje</button>` : ''}`;
   }
 
   const tip = TIPS[Math.floor(now / 864e5) % TIPS.length];
-  v.innerHTML = weekHtml + hero +
+  v.innerHTML = weekHtml + hero + nextMealHtml(k) +
     `<h2>Metas de hoje ${g ? `<small>déficit de ~${int(g.tdee - g.kcal)} kcal</small>` : ''}</h2>${tiles}
     <h2>Recado do seu personal</h2>
     <div class="card tip-card"><div class="ex-ic">${ICON.chat}</div><p style="margin:0" class="small">${esc(tip)}</p></div>`;
@@ -349,9 +350,9 @@ function viewToday(v) {
   v.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
   v.querySelector('[data-act="resume"]')?.addEventListener('click', () => go('ativo'));
   v.querySelectorAll('[data-act="cardio"]').forEach(b => b.onclick = () => { h.cardio = !h.cardio; save(); render(); if (h.cardio) toast('Cardio registrado 🔥'); });
-  v.querySelectorAll('[data-water]').forEach(b => b.onclick = () => {
-    const i = +b.dataset.water; h.water = (i + 1) * 250 === h.water ? i * 250 : (i + 1) * 250; save(); render();
-  });
+  $('#w250', v)?.addEventListener('click', () => { addWater(250); toast('+250 ml 💧'); render(); });
+  $('#wopen', v)?.addEventListener('click', () => go('agua'));
+  v.querySelectorAll('[data-nexteat]').forEach(b => b.onclick = () => { toggleMeal(k, b.dataset.nexteat); render(); });
   const bindAdd = (inp, btn, fn) => { const el = $(inp, v), bt = $(btn, v); if (!el) return;
     const go2 = () => { const n = num(el.value); if (!(n > 0)) { toast('Digite um número'); return; } fn(Math.round(n)); save(); render(); };
     bt.onclick = go2; el.onkeydown = e => { if (e.key === 'Enter') go2(); }; };
@@ -769,7 +770,9 @@ function badges() {
     ['−2 cm de cintura', 'Barriga diminuindo', drop('waist') >= 2, ICON.ruler],
     ['−5 cm de cintura', 'Que evolução', drop('waist') >= 5, ICON.ruler],
     ['−3 kg', 'Na balança', drop('weight') >= 3, ICON.trophy],
-    ['Hidratado', 'Meta de água', !!g && hab.some(x => x.water >= g.water), ICON.drop],
+    ['Hidratado', 'Meta de água', Object.keys(state.water).some(d => waterTotal(d) >= waterGoal(d)), ICON.drop],
+    ['Hidratação em dia', `${Math.min(waterStreak(), 7)}/7 dias seguidos`, waterStreak() >= 7, ICON.drop],
+    ['Semana sem fast food', `${Math.min(daysWithoutFF(), 7)}/7 dias`, daysWithoutFF() >= 7, ICON.star],
     ['10 mil passos', 'Em um dia', hab.some(x => x.steps >= 10000), ICON.steps],
     ['Cardio em dia', `${Math.min(cardioDays, 10)}/10 dias`, cardioDays >= 10, ICON.flame]
   ];
@@ -847,7 +850,7 @@ function viewProfile(v) {
     ${g ? `<h2>Suas metas diárias</h2>
     <div class="stats"><div class="stat"><span>Calorias</span><b>${int(g.kcal)}</b><em class="muted">kcal</em></div>
       <div class="stat"><span>Proteína</span><b>${g.prot}</b><em class="muted">g</em></div>
-      <div class="stat"><span>Água</span><b>${kg(g.water / 1000)}</b><em class="muted">litros</em></div></div>
+      <div class="stat"><span>Água</span><b>${kg(g.water / 1000)}</b><em class="muted">L · +0,5 se treinar</em></div></div>
     <div class="card small muted">Você gasta cerca de <b style="color:var(--ink)">${int(g.tdee)} kcal</b> por dia com o treino. A meta tira ~20% disso:
       um déficit que tira gordura sem derrubar seu rendimento, cerca de 0,5 a 1% do peso por semana. Se o peso e a cintura não caírem em 3 semanas,
       reduza mais 150 a 200 kcal. Estas metas são estimativas e não substituem um nutricionista.</div>` : ''}
@@ -883,6 +886,357 @@ function viewProfile(v) {
     } catch (err) { toast('Arquivo inválido'); }
   };
   $('#wipe').onclick = () => { if (confirm('Apagar TODOS os dados deste aparelho? Não dá para desfazer.')) { localStorage.removeItem(STORE); state = load(); stopRest(); go('hoje'); toast('Dados apagados'); } };
+}
+
+/* ---------- ÁGUA ---------- */
+const nowHM = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const hmToMin = t => { const [h, m] = String(t).split(':').map(Number); return h * 60 + (m || 0); };
+const waterLog = (k = dayKey()) => (state.water[k] ||= []);
+const waterTotal = (k = dayKey()) => (state.water[k] || []).reduce((t, e) => t + e.ml, 0);
+function isTrainingDay(k = dayKey()) {
+  const s = state.schedule[fromKey(k).getDay()];
+  return trainedOn(k) || !!state.habits[k]?.cardio || (k === dayKey() && !!s && s.kind !== 'descanso');
+}
+function waterGoal(k = dayKey()) {
+  const g = goals();
+  return (g ? g.water : 2500) + (isTrainingDay(k) ? 500 : 0);
+}
+function addWater(ml, t = nowHM(), k = dayKey()) {
+  const log = waterLog(k); log.push({ t, ml }); log.sort((a, b) => a.t.localeCompare(b.t)); save();
+}
+function waterStreak() {
+  const d = new Date(); let n = waterTotal(dayKey(d)) >= waterGoal(dayKey(d)) ? 1 : 0;
+  for (let i = 0; i < 400; i++) { d.setDate(d.getDate() - 1); const k = dayKey(d); if (waterTotal(k) >= waterGoal(k)) n++; else break; }
+  return n;
+}
+// A "análise da nutri": ritmo do dia, intervalo entre copos, distribuição e excesso.
+function waterAnalysis(k = dayKey()) {
+  const log = state.water[k] || [], total = waterTotal(k), goal = waterGoal(k), today = k === dayKey();
+  const now = new Date(), mins = now.getHours() * 60 + now.getMinutes(), START = 7 * 60, END = 22 * 60;
+  const expected = today ? Math.round(goal * Math.min(1, Math.max(0, (mins - START) / (END - START))) / 50) * 50 : goal;
+  let status, tone;
+  if (total >= goal) { status = 'Meta batida!'; tone = 'pos'; }
+  else if (!today) { status = `Faltaram ${int(goal - total)} ml`; tone = 'neg'; }
+  else if (total - expected <= -500) { status = 'Atrasado'; tone = 'neg'; }
+  else if (total - expected < -150) { status = 'Um pouco atrás'; tone = 'neg'; }
+  else { status = 'No ritmo'; tone = 'pos'; }
+  const notes = [];
+  if (today && total < goal) {
+    if (mins < START) notes.push('Ao acordar, comece com um copo grande (300 ml). Já adianta a meta e ajuda a despertar.');
+    else if (total < expected) notes.push(`Pelo horário, o ideal seria estar em uns ${int(expected)} ml e você está em ${int(total)} ml. Beba ${int(Math.min(500, Math.ceil((expected - total) / 50) * 50))} ml nos próximos 30 minutos.`);
+    else notes.push(`Você está à frente do ritmo (${int(total)} ml de ${int(expected)} ml esperados até agora). Continue assim.`);
+    if (mins < END) {
+      const left = goal - total, hours = Math.max(1, (END - Math.max(mins, START)) / 60);
+      notes.push(`Faltam ${int(left)} ml até a meta: cerca de ${int(Math.ceil(left / hours / 50) * 50)} ml por hora até as 22h.`);
+    }
+  }
+  if (today && log.length && mins >= START && mins <= END) {
+    const since = mins - hmToMin(log[log.length - 1].t);
+    if (since >= 120) notes.push(`Seu último registro foi há ${Math.floor(since / 60)}h${since % 60 ? pad(since % 60) : ''}. Hora de um copo.`);
+  }
+  if (today && !log.length && mins >= 10 * 60) notes.push('Nenhum registro hoje ainda. Comece agora com um copo de 300 ml.');
+  if (total >= 1000) {
+    const night = log.filter(e => hmToMin(e.t) >= 19 * 60).reduce((t, e) => t + e.ml, 0);
+    if (night / total > 0.4) notes.push('Mais de 40% da água ficou para depois das 19h. Espalhe ao longo do dia: muita água à noite atrapalha o sono.');
+  }
+  if (today) {
+    const lastHour = log.filter(e => mins - hmToMin(e.t) >= 0 && mins - hmToMin(e.t) <= 60).reduce((t, e) => t + e.ml, 0);
+    if (lastHour > 1000) notes.push('Mais de 1 litro na última hora. Vá com calma: o corpo elimina menos de 1 litro por hora.');
+  }
+  if (total > goal * 1.6) notes.push('Você passou bem da meta. Não precisa forçar mais, a não ser que esteja suando muito.');
+  if (isTrainingDay(k)) notes.push('Dia de treino: a meta já inclui +500 ml para repor o suor.');
+  return { total, goal, expected, status, tone, notes };
+}
+
+function viewWater(v) {
+  const k = dayKey(), a = waterAnalysis(k), log = waterLog(k);
+  setHeader('Água', `Meta de hoje: ${kg(a.goal / 1000)} L${isTrainingDay(k) ? ' · dia de treino' : ''}`);
+  const R = 84, C = 2 * Math.PI * R, pct = Math.min(1, a.total / a.goal);
+  const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); const dk = dayKey(d); return { dk, d, total: waterTotal(dk), goal: waterGoal(dk) }; });
+  const logged = days.filter(x => x.total > 0);
+  const avg = logged.length ? logged.reduce((t, x) => t + x.total, 0) / logged.length : 0;
+  const top = Math.max(...days.map(x => Math.max(x.total, x.goal)));
+  const drop = ICON.drop;
+  v.innerHTML = `
+    <div class="water-hero">
+      <svg viewBox="0 0 200 200" role="img" aria-label="${int(a.total)} de ${int(a.goal)} ml">
+        <circle cx="100" cy="100" r="${R}" fill="none" stroke="var(--s1)" stroke-width="16"/>
+        <circle cx="100" cy="100" r="${R}" fill="none" stroke="var(--lime)" stroke-width="16" stroke-linecap="round"
+          stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - pct)).toFixed(1)}" transform="rotate(-90 100 100)" style="transition:stroke-dashoffset .4s"/>
+      </svg>
+      <div class="wcenter"><b>${kg(a.total / 1000)} L</b><span>de ${kg(a.goal / 1000)} L · ${Math.round(pct * 100)}%</span><em class="${a.tone}">${a.status}</em></div>
+    </div>
+    <div class="qadd">
+      ${[[200, 'Copo'], [300, 'Copo grande'], [500, 'Garrafinha'], [750, 'Garrafa']].map(([ml, l]) => `<button data-ml="${ml}">${drop}<b>${ml}</b><span>${l}</span></button>`).join('')}
+    </div>
+    <div class="card"><div class="row" style="gap:8px">
+      <input id="wml" inputmode="numeric" placeholder="Outra quantidade (ml)" aria-label="Quantidade em ml">
+      <input id="wt" type="time" value="${nowHM()}" style="width:124px;flex:none" aria-label="Horário">
+      <button class="btn lime" id="wadd" style="flex:none">Adicionar</button></div>
+      <p class="xs muted" style="margin:8px 2px 0">Esqueceu de registrar? Ajuste o horário antes de adicionar.</p></div>
+    <h2>Análise da sua nutri</h2>
+    <div class="card tip-card"><div class="ex-ic">${ICON.chat}</div><ul class="notes">${a.notes.map(n => `<li>${esc(n)}</li>`).join('') || '<li>Tudo certo por aqui.</li>'}</ul></div>
+    <h2>Hoje <small>${log.length} registro${log.length === 1 ? '' : 's'}</small></h2>
+    <div class="card">${log.length ? [...log].map((e, i) => ({ e, i })).reverse().map(({ e, i }) => `<div class="tl"><b>${e.t}</b><span class="grow">${int(e.ml)} ml</span>
+      <button class="btn sm ghost" data-wdel="${i}" aria-label="Apagar registro das ${e.t}">×</button></div>`).join('') : '<p class="small muted" style="margin:0">Toque num copo acima a cada vez que beber água.</p>'}</div>
+    <h2>Últimos 7 dias</h2>
+    <div class="stats">
+      <div class="stat"><span>Média</span><b>${avg ? kg(Math.round(avg / 100) / 10) : '–'}</b><em class="muted">L por dia</em></div>
+      <div class="stat"><span>Na meta</span><b>${days.filter(x => x.total >= x.goal).length}/7</b><em class="muted">dias</em></div>
+      <div class="stat"><span>Sequência</span><b>${waterStreak()}</b><em class="muted">dias</em></div></div>
+    <div class="card">
+      <div class="wbars">${days.map(x => `<div class="wcol" title="${fmtDate(x.dk)}: ${int(x.total)} ml de ${int(x.goal)} ml">
+        <span class="v">${x.total ? kg(Math.round(x.total / 100) / 10) : ''}</span>
+        <div class="fill ${x.total >= x.goal ? 'ok' : ''}" style="height:${Math.max(2, x.total / top * 100 * 0.82)}%"></div>
+        <div class="mark" style="bottom:${x.goal / top * 100 * 0.82}%"></div></div>`).join('')}</div>
+      <div class="wlab">${days.map(x => `<span class="${x.dk === k ? 't' : ''}">${DOW[x.d.getDay()]}</span>`).join('')}</div>
+      <p class="xs muted" style="margin:10px 0 0">Barra verde: meta batida. Linha tracejada: a meta do dia (maior em dia de treino).</p></div>
+    <div class="card small muted"><b style="color:var(--ink)">Como saber se está bem hidratado:</b> urina amarelo-clara é o melhor sinal.
+      Escura indica pouca água. Transparente o dia todo indica que pode diminuir um pouco.
+      Café e chá contam, mas refrigerante e bebida alcoólica não substituem a água.</div>`;
+
+  v.querySelectorAll('[data-ml]').forEach(b => b.onclick = () => { addWater(+b.dataset.ml); toast(`+${b.dataset.ml} ml 💧`); render(); });
+  const add = () => {
+    const ml = Math.round(num($('#wml').value)), t = $('#wt').value || nowHM();
+    if (!(ml >= 20 && ml <= 2000)) { toast('Digite entre 20 e 2000 ml'); return; }
+    addWater(ml, t); toast(`+${ml} ml 💧`); render();
+  };
+  $('#wadd').onclick = add; $('#wml').onkeydown = e => { if (e.key === 'Enter') add(); };
+  v.querySelectorAll('[data-wdel]').forEach(b => b.onclick = () => { log.splice(+b.dataset.wdel, 1); save(); render(); });
+}
+
+/* ---------- DIETA (nutricionista) ---------- */
+// Alimento: nome, quantidade, unidade, kcal, proteína (g), se a porção varia com a meta de calorias.
+// Valores aproximados (tabela TACO e rótulos comuns).
+const F = (name, qty, unit, kcal, prot, scale = false) => ({ name, qty, unit, kcal, prot, scale });
+const FREE = name => ({ name, qty: 0, unit: '', kcal: 0, prot: 0, scale: false });
+const MEALS = [
+  { id: 'cafe', name: 'Café da manhã', time: '07:00', opts: [
+    { title: 'Cuscuz com ovos e queijo', items: [F('Cuscuz de milho', 150, 'g', 170, 4, true), F('Ovos mexidos', 3, 'un', 210, 18), F('Queijo coalho', 30, 'g', 100, 7), FREE('Café sem açúcar')] },
+    { title: 'Tapioca de frango', items: [F('Goma de tapioca', 40, 'g', 140, 0, true), F('Frango desfiado', 80, 'g', 130, 25), F('Muçarela', 20, 'g', 60, 5), F('Mamão', 150, 'g', 60, 1, true), FREE('Café sem açúcar')] },
+    { title: 'Pão integral com ovos', items: [F('Pão integral', 2, 'fatia', 140, 6, true), F('Ovos', 2, 'un', 140, 12), F('Banana', 1, 'un', 90, 1, true), F('Iogurte natural', 170, 'g', 110, 7)] }] },
+  { id: 'lanche1', name: 'Lanche da manhã', time: '10:00', opts: [
+    { title: 'Fruta com castanhas', items: [F('Fruta (maçã, pera ou laranja)', 1, 'un', 70, 0, true), F('Castanha de caju ou amendoim', 25, 'g', 150, 5, true)] },
+    { title: 'Shake de whey', items: [F('Whey protein', 30, 'g', 120, 24), F('Banana', 1, 'un', 90, 1, true), F('Leite desnatado', 200, 'ml', 70, 7)] },
+    { title: 'Ovos cozidos e fruta', items: [F('Ovos cozidos', 2, 'un', 140, 12), F('Fruta', 1, 'un', 70, 0, true)] }] },
+  { id: 'almoco', name: 'Almoço', time: '12:30', opts: [
+    { title: 'Frango com arroz e feijão', items: [F('Arroz', 120, 'g', 155, 3, true), F('Feijão', 100, 'g', 75, 5, true), F('Frango grelhado', 150, 'g', 240, 45), F('Legumes cozidos', 100, 'g', 40, 2), FREE('Salada verde à vontade'), F('Azeite', 5, 'ml', 45, 0, true)] },
+    { title: 'Carne moída com aipim', items: [F('Arroz integral', 100, 'g', 125, 3, true), F('Feijão', 100, 'g', 75, 5, true), F('Patinho moído', 130, 'g', 260, 35), F('Aipim cozido', 80, 'g', 100, 1, true), FREE('Salada verde à vontade')] },
+    { title: 'Peixe com purê', items: [F('Tilápia grelhada', 180, 'g', 200, 40), F('Purê de batata', 150, 'g', 130, 3, true), F('Feijão', 100, 'g', 75, 5, true), FREE('Salada verde à vontade'), F('Azeite', 5, 'ml', 45, 0, true)] }] },
+  { id: 'lanche2', name: 'Lanche da tarde / pré-treino', time: '16:00', opts: [
+    { title: 'Sanduíche de atum', items: [F('Pão integral', 2, 'fatia', 140, 6, true), F('Atum em água', 80, 'g', 90, 20), F('Requeijão light', 15, 'g', 30, 2), F('Fruta', 1, 'un', 70, 0, true)] },
+    { title: 'Shake com aveia', items: [F('Whey protein', 30, 'g', 120, 24), F('Banana', 1, 'un', 90, 1, true), F('Aveia', 30, 'g', 110, 4, true)] },
+    { title: 'Cuscuz com ovo', items: [F('Cuscuz de milho', 100, 'g', 115, 3, true), F('Ovos', 2, 'un', 140, 12), F('Queijo coalho', 30, 'g', 100, 7)] }] },
+  { id: 'jantar', name: 'Jantar', time: '20:00', opts: [
+    { title: 'Omelete com batata-doce', items: [F('Omelete de 3 ovos com tomate e cebola', 1, 'un', 210, 18), F('Muçarela', 30, 'g', 90, 7), F('Batata-doce', 120, 'g', 105, 1, true), FREE('Salada verde à vontade')] },
+    { title: 'Frango com legumes', items: [F('Frango grelhado', 130, 'g', 210, 39), F('Arroz', 80, 'g', 105, 2, true), F('Legumes refogados', 150, 'g', 60, 3), FREE('Salada verde à vontade')] },
+    { title: 'Crepioca de frango', items: [F('Ovo (para a crepioca)', 1, 'un', 70, 6), F('Goma de tapioca', 30, 'g', 105, 0, true), F('Frango desfiado', 100, 'g', 160, 31), FREE('Salada verde à vontade')] }] }
+];
+const roundQty = (q, u) => u === 'g' || u === 'ml' ? Math.max(10, Math.round(q / 10) * 10) : u === 'fatia' ? Math.max(1, Math.round(q)) : Math.max(0.5, Math.round(q * 2) / 2);
+function fmtQty(x) {
+  if (!x.qty) return '';
+  const q = x.q ?? x.qty;
+  if (x.unit === 'g' || x.unit === 'ml') return `${int(q)} ${x.unit}`;
+  if (x.unit === 'fatia') return `${kg(q)} fatia${q > 1 ? 's' : ''}`;
+  return q === 1 ? '1 unidade' : `${kg(q)} unidades`;
+}
+// Cardápio do dia: a opção de cada refeição muda a cada dia; as porções de carboidrato e gordura
+// se ajustam para o dia somar perto da sua meta de calorias. A proteína fica fixa.
+function dayPlan(k = dayKey()) {
+  const st = state.meals[k] || {};
+  const doy = Math.floor(fromKey(k).getTime() / 864e5);
+  const chosen = MEALS.map((m, i) => { const s = st[m.id] || {}; const opt = s.opt ?? (doy + i) % m.opts.length; return { m, opt, o: m.opts[opt], eaten: !!s.eaten }; });
+  const g = goals();
+  let fixed = 0, scal = 0;
+  chosen.forEach(c => c.o.items.forEach(x => { if (x.scale) scal += x.kcal; else fixed += x.kcal; }));
+  const f = g ? Math.min(1.8, Math.max(0.6, (g.kcal - fixed) / scal)) : 1;
+  const meals = chosen.map(c => ({
+    ...c,
+    items: c.o.items.map(x => ({ ...x, q: x.scale ? roundQty(x.qty * f, x.unit) : x.qty })),
+    kcal: Math.round(c.o.items.reduce((t, x) => t + x.kcal * (x.scale ? f : 1), 0)),
+    prot: Math.round(c.o.items.reduce((t, x) => t + x.prot * (x.scale ? f : 1), 0))
+  }));
+  return { meals, f, kcal: meals.reduce((t, m) => t + m.kcal, 0), prot: meals.reduce((t, m) => t + m.prot, 0) };
+}
+function toggleMeal(k, id) {
+  const p = dayPlan(k), m = p.meals.find(x => x.m.id === id);
+  const st = (state.meals[k] ||= {});
+  st[id] = { opt: m.opt, eaten: !m.eaten }; save();
+  if (!m.eaten) toast(`${m.m.name} registrado ✓`);
+}
+const ffOn = k => state.fastfood.filter(f => f.date === k);
+function intake(k = dayKey()) {
+  const h = state.habits[k] || {}, p = dayPlan(k), eaten = p.meals.filter(m => m.eaten);
+  return {
+    kcal: (h.kcal || 0) + eaten.reduce((t, m) => t + m.kcal, 0) + ffOn(k).reduce((t, f) => t + f.kcal, 0),
+    prot: (h.prot || 0) + eaten.reduce((t, m) => t + m.prot, 0) + ffOn(k).reduce((t, f) => t + (f.prot || 0), 0)
+  };
+}
+function nextMealHtml(k) {
+  if (k !== dayKey()) return '';
+  const now = new Date(), mins = now.getHours() * 60 + now.getMinutes();
+  const p = dayPlan(k), next = p.meals.find(m => !m.eaten && hmToMin(m.m.time) + 90 >= mins);
+  if (!next) return '';
+  return `<div class="card meal"><div class="row between"><div class="grow"><div class="time">PRÓXIMA REFEIÇÃO · ${next.m.time}</div>
+    <h3>${esc(next.m.name)}</h3><div class="small muted">${esc(next.o.title)} · ~${next.kcal} kcal · ${next.prot} g de proteína</div></div></div>
+    <div class="g2" style="margin-top:12px"><button class="btn lime" data-nexteat="${next.m.id}">Comi</button><button class="btn" data-go="dieta">Ver cardápio</button></div></div>`;
+}
+
+/* fast food */
+const FF_PRESETS = [['Hambúrguer + batata + refri', 1200, 40], ['Pizza (3 fatias)', 850, 35], ['Pastel + refrigerante', 700, 15],
+  ['Açaí 500 ml com complementos', 700, 8], ['2 salgados + refri', 750, 15], ['Cachorro-quente', 600, 20], ['Outro', 700, 15]];
+const weekStartKey = (d = new Date()) => dayKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)));
+const ffThisWeek = () => state.fastfood.filter(f => f.date >= weekStartKey()).length;
+const ffLimit = (d = new Date()) => (d.getFullYear() > 2027 || (d.getFullYear() === 2027 && d.getMonth() >= 3)) ? 1 : 2;
+function firstUseKey() {
+  const keys = [...state.sessions.map(s => dayKey(s.date)), ...state.body.map(b => b.date), ...Object.keys(state.habits), ...Object.keys(state.water), ...state.fastfood.map(f => f.date)];
+  return keys.length ? keys.sort()[0] : dayKey();
+}
+function daysWithoutFF() {
+  const last = state.fastfood.map(f => f.date).sort().pop();
+  return Math.max(0, Math.round((fromKey(dayKey()) - fromKey(last || firstUseKey())) / 864e5));
+}
+
+/* trocas, equivalências e plano 2027 */
+const SWAPS = [
+  ['Hambúrguer de lanchonete + batata', '~1.200 kcal', 'Hambúrguer caseiro: pão integral, 150 g de patinho, queijo, salada e batata na airfryer', '~650 kcal · 45 g de proteína'],
+  ['Pizza delivery (3 fatias)', '~850 kcal', 'Pizza de rap10 ou pão sírio com frango, tomate, orégano e muçarela', '~450 kcal · 35 g de proteína'],
+  ['Pastel + refrigerante', '~700 kcal', 'Tapioca de frango com queijo + água com gás e limão', '~400 kcal · 30 g de proteína'],
+  ['Açaí 500 ml com leite em pó e granola', '~700 kcal', 'Açaí 300 ml puro com banana e 1 dose de whey', '~400 kcal · 25 g de proteína'],
+  ['Coxinha, esfirra, enroladinho', '~300 kcal cada', '2 ovos cozidos + 1 fruta, ou crepioca de frango', '~250 kcal · 15 a 30 g de proteína'],
+  ['Batata frita', '~450 kcal a porção', 'Batata, aipim ou batata-doce na airfryer com sal e alecrim', '~200 kcal'],
+  ['Refrigerante comum (lata)', '~140 kcal de açúcar', 'Água com gás e limão, chá gelado sem açúcar ou, na transição, refri zero', '0 kcal'],
+  ['Biscoito recheado / salgadinho', '~250 kcal por pacotinho', 'Pipoca de panela (sem manteiga) ou fruta com pasta de amendoim', '~150 kcal']
+];
+const CARB_EQ = [['Arroz branco ou integral', '120 g'], ['Cuscuz de milho', '130 g'], ['Aipim (macaxeira)', '100 g'], ['Batata-doce', '170 g'],
+  ['Batata inglesa', '200 g'], ['Macarrão cozido', '110 g'], ['Pão integral', '2 fatias'], ['Goma de tapioca', '40 g']];
+const PROT_EQ = [['Peito de frango grelhado', '100 g'], ['Patinho ou carne magra', '100 g'], ['Tilápia ou peixe branco', '130 g'],
+  ['Atum em água (escorrido)', '1 lata (120 g)'], ['Ovos', '4 unidades'], ['Whey protein', '1 dose (30 g)']];
+const SHOPPING = [
+  ['Proteínas', 'Peito de frango (1,5 kg), patinho moído (1 kg), tilápia (700 g), 2 dúzias de ovos, 3 latas de atum em água, queijo coalho, muçarela, iogurte natural, leite desnatado, whey'],
+  ['Carboidratos', 'Arroz, feijão, flocão de milho para cuscuz, goma de tapioca, pão integral, aveia, aipim, batata-doce, batata'],
+  ['Frutas e verduras', 'Banana, maçã, laranja, mamão, alface, tomate, pepino, cenoura, abobrinha, brócolis, cebola, alho, limão'],
+  ['Outros', 'Azeite, castanha de caju ou amendoim, requeijão light, temperos naturais (cheiro-verde, colorau, cominho)']
+];
+const ROADMAP = [
+  ['Jan', 'Bater a meta de água todo dia', 'Use a aba Água. Hidratação é o hábito mais fácil de começar e melhora a fome e o treino.'],
+  ['Fev', 'Café da manhã com proteína', 'Ovos, frango, queijo ou iogurte todo dia de manhã. Segura a fome até o almoço.'],
+  ['Mar', 'Adeus refrigerante e suco de caixinha', 'Troque por água com gás e limão. Se precisar, use refri zero só na transição.'],
+  ['Abr', 'Fast food no máximo 1× por semana', 'A partir de abril o limite do app cai para 1. Escolha o dia e aproveite sem culpa.'],
+  ['Mai', 'Marmitas no domingo', 'Prepare almoços da semana: frango, carne moída, arroz, feijão e legumes. Quem planeja não pede delivery.'],
+  ['Jun', 'Metade do prato com vegetais', 'Em almoço e jantar: salada e legumes ocupam meio prato antes de servir o resto.'],
+  ['Jul', '3 frutas por dia', 'Uma no café, uma no lanche e uma de sobremesa. Fibra, vitaminas e doce natural.'],
+  ['Ago', 'Jantar em casa 5× por semana', 'Omelete, crepioca, frango com legumes: jantares de 15 minutos.'],
+  ['Set', 'Doce só no fim de semana', 'Durante a semana, a sobremesa é fruta. No sábado ou domingo, um doce sem culpa.'],
+  ['Out', 'Ler rótulos e cortar ultraprocessados', 'Menos embutidos, biscoito recheado e salgadinho. Se a lista tem mais de 5 nomes estranhos, deixe na prateleira.'],
+  ['Nov', 'Álcool no máximo 1× por semana', 'Bebida alcoólica tem muitas calorias, abre o apetite e atrapalha o sono e o treino.'],
+  ['Dez', 'Revisar o ano', 'Compare peso e cintura de janeiro e dezembro, veja o que funcionou e ajuste o plano.']
+];
+
+let dietTab = 'hoje';
+function viewDiet(v) {
+  setHeader('Dieta', 'Sua nutri no bolso');
+  const tabs = { hoje: 'Hoje', cardapio: 'Cardápio', trocas: 'Trocas', ano: '2027' };
+  v.innerHTML = `<div class="pills">${Object.entries(tabs).map(([k, l]) => `<button data-dt="${k}" class="${dietTab === k ? 'on' : ''}">${l}</button>`).join('')}</div><div id="dt"></div>`;
+  v.querySelectorAll('[data-dt]').forEach(b => b.onclick = () => { dietTab = b.dataset.dt; render(); });
+  ({ hoje: dietToday, cardapio: dietMenu, trocas: dietSwaps, ano: dietYear })[dietTab]($('#dt'));
+}
+
+function mealCard(m, k, interactive) {
+  return `<div class="card meal ${m.eaten ? 'eaten' : ''}">
+    <div class="row between" style="align-items:flex-start"><div class="grow"><div class="time">${m.m.time}</div><h3>${esc(m.m.name)}</h3>
+      <div class="small muted">${esc(m.o.title)}</div></div><span class="chip">${m.kcal} kcal · ${m.prot} g prot.</span></div>
+    <div style="margin-top:10px">${m.items.map(x => `<div class="food"><span>${esc(x.name)}</span><span>${fmtQty(x)}</span></div>`).join('')}</div>
+    ${interactive ? `<div class="g2" style="margin-top:12px"><button class="btn ${m.eaten ? '' : 'lime'}" data-eat="${m.m.id}">${m.eaten ? '✓ Comi' : 'Comi'}</button>
+      <button class="btn" data-swap="${m.m.id}">Trocar (${m.opt + 1}/${m.m.opts.length})</button></div>` : ''}</div>`;
+}
+
+function dietToday(el) {
+  const k = dayKey(), p = dayPlan(k), g = goals(), inn = intake(k);
+  const n = ffThisWeek(), lim = ffLimit(), dwf = daysWithoutFF(), ffs = ffOn(k);
+  const pct = (a, b) => Math.min(100, Math.round(a / b * 100));
+  el.innerHTML = (g ? `<div class="stats">
+      <div class="stat"><span>Consumido</span><b>${int(inn.kcal)}</b><em class="muted">de ${int(g.kcal)} kcal</em></div>
+      <div class="stat"><span>Proteína</span><b>${int(inn.prot)}</b><em class="muted">de ${g.prot} g</em></div>
+      <div class="stat"><span>Cardápio</span><b>${int(p.kcal)}</b><em class="muted">kcal planejadas</em></div></div>
+      <div class="bar" style="margin:-2px 2px 14px"><span style="width:${pct(inn.kcal, g.kcal)}%;${inn.kcal > g.kcal ? 'background:var(--down)' : ''}"></span></div>`
+    : `<div class="card tip-card"><div class="ex-ic">${ICON.star}</div><div><h3>Ajuste o cardápio a você</h3>
+      <p class="small muted" style="margin:4px 0 12px">Preencha o perfil e eu ajusto as porções para a sua meta de calorias.</p>
+      <button class="btn lime sm" data-go="perfil">Completar perfil</button></div></div>`) +
+    `<div class="card"><div class="row between"><div class="grow"><h3>Fast food na semana</h3>
+      <div class="small muted">Limite atual: ${lim}× por semana · ${dwf} dia${dwf === 1 ? '' : 's'} sem fast food</div></div>
+      <span class="chip ${n > lim ? 'down' : n === lim ? 'keep' : 'up'}" style="font-size:14px">${n}/${lim}</span></div>
+      ${n >= lim ? `<p class="small" style="margin:10px 0 0;color:var(--down)">Cota da semana usada. Na próxima vontade, abra a aba Trocas: tem versão caseira de quase tudo.</p>` : ''}
+      ${ffs.length ? `<div style="margin-top:10px">${ffs.map(f => `<div class="tl"><span class="grow small">${esc(f.what)} · ~${int(f.kcal)} kcal</span><button class="btn sm ghost" data-ffdel="${f.id}" aria-label="Apagar">×</button></div>`).join('')}</div>` : ''}
+      <details style="margin-top:10px"><summary class="btn sm ghost">Registrar fast food de hoje</summary>
+        <div class="ffbtns">${FF_PRESETS.map((x, i) => `<button class="btn sm" data-ff="${i}">${esc(x[0])} · ~${int(x[1])}</button>`).join('')}</div>
+        <p class="xs muted" style="margin:8px 2px 0">Registrar com honestidade é o que faz a meta funcionar. As calorias entram no seu total do dia.</p></details></div>
+    <h2>Cardápio de hoje <small>${p.meals.filter(m => m.eaten).length}/${p.meals.length} feitas</small></h2>
+    ${p.meals.map(m => mealCard(m, k, true)).join('')}
+    <p class="xs muted" style="margin:4px 2px 0">Porções aproximadas, ajustadas à sua meta. Comeu algo fora do cardápio? Some em Hoje › Calorias.
+      Este cardápio é educativo e não substitui a consulta com um nutricionista (CRN), principalmente se você tiver alguma condição de saúde.</p>`;
+
+  el.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+  el.querySelectorAll('[data-eat]').forEach(b => b.onclick = () => { toggleMeal(k, b.dataset.eat); render(); });
+  el.querySelectorAll('[data-swap]').forEach(b => b.onclick = () => {
+    const m = p.meals.find(x => x.m.id === b.dataset.swap), st = (state.meals[k] ||= {});
+    st[m.m.id] = { opt: (m.opt + 1) % m.m.opts.length, eaten: m.eaten }; save(); render();
+  });
+  el.querySelectorAll('[data-ff]').forEach(b => b.onclick = () => {
+    const [what, kcal, prot] = FF_PRESETS[+b.dataset.ff];
+    state.fastfood.push({ id: uid(), date: k, what, kcal, prot }); save();
+    toast(ffThisWeek() > lim ? 'Registrado. Passou da cota: amanhã volta ao plano 💪' : 'Registrado. Bola pra frente!'); render();
+  });
+  el.querySelectorAll('[data-ffdel]').forEach(b => b.onclick = () => { state.fastfood = state.fastfood.filter(f => f.id !== b.dataset.ffdel); save(); render(); });
+}
+
+function dietMenu(el) {
+  const p = dayPlan(), g = goals();
+  el.innerHTML = `<div class="card"><div class="row" style="margin-bottom:10px"><div class="ex-ic" style="background:var(--lime);color:var(--lime-ink)">${ICON.chat}</div>
+      <div class="grow"><h3>Como montar seu prato</h3><div class="small muted">As regras que valem para qualquer refeição</div></div></div>
+      <ul class="small" style="margin:0;padding-left:18px;line-height:1.6">
+        <li><b>Metade do prato</b> com salada e legumes, <b>um quarto</b> com proteína e <b>um quarto</b> com arroz, cuscuz, aipim ou batata.</li>
+        <li><b>Proteína em todas as refeições:</b> ovos, frango, carne magra, peixe, queijo ou iogurte. Ela segura a fome e protege o músculo.</li>
+        <li><b>5 refeições</b> com intervalo de 3 a 4 horas. Chegar faminto na refeição é o caminho do exagero e do delivery.</li>
+        <li><b>Bebida é água.</b> Café e chá sem açúcar. Refrigerante, suco de caixinha e álcool ficam para ocasiões especiais.</li>
+        <li><b>Fritura só na airfryer.</b> Na panela, use 1 colher de chá de azeite.</li>
+        <li><b>Regra 80/20:</b> siga o plano em 80% das refeições. A refeição livre é planejada, não acidental.</li>
+      </ul></div>
+    <p class="small muted" style="margin:0 2px 12px">${g ? `Porções ajustadas para cerca de ${int(g.kcal)} kcal por dia.` : 'Complete o perfil para ajustar as porções à sua meta.'}
+      Cada dia o app escolhe uma opção de cada refeição. Você pode trocar na aba Hoje.</p>
+    ${MEALS.map(m => `<h2>${esc(m.name)} <small>${m.time}</small></h2>${m.opts.map((o, i) => {
+      const fake = { m, o, opt: i, eaten: false,
+        items: o.items.map(x => ({ ...x, q: x.scale ? roundQty(x.qty * p.f, x.unit) : x.qty })),
+        kcal: Math.round(o.items.reduce((t, x) => t + x.kcal * (x.scale ? p.f : 1), 0)),
+        prot: Math.round(o.items.reduce((t, x) => t + x.prot * (x.scale ? p.f : 1), 0)) };
+      return mealCard(fake, null, false); }).join('')}`).join('')}`;
+}
+
+function dietSwaps(el) {
+  el.innerHTML = `<div class="card tip-card"><div class="ex-ic">${ICON.flame}</div><p class="small" style="margin:0">Fast food não é proibido: o problema é a frequência.
+      Estas trocas matam a vontade com metade das calorias e o dobro de proteína.</p></div>
+    <h2>Trocas inteligentes</h2>
+    <div class="card">${SWAPS.map(([a, ak, b, bk]) => `<div class="swap"><div>${esc(a)}<small>${ak}</small></div><div class="arrow">→</div><div><b>${esc(b)}</b><small>${bk}</small></div></div>`).join('')}</div>
+    <h2>Equivalências de carboidrato <small>~150 kcal</small></h2>
+    <div class="card" style="padding:6px 14px"><table><tbody>${CARB_EQ.map(([a, b]) => `<tr><td>${a}</td><td style="text-align:right">${b}</td></tr>`).join('')}</tbody></table></div>
+    <h2>Equivalências de proteína <small>~25 a 30 g</small></h2>
+    <div class="card" style="padding:6px 14px"><table><tbody>${PROT_EQ.map(([a, b]) => `<tr><td>${a}</td><td style="text-align:right">${b}</td></tr>`).join('')}</tbody></table></div>
+    <h2>Lista de compras da semana</h2>
+    <div class="card">${SHOPPING.map(([t, l]) => `<div style="margin-bottom:10px"><b class="small">${t}</b><div class="small muted">${l}</div></div>`).join('')}
+      <p class="xs muted" style="margin:0">Compre no sábado e prepare marmitas no domingo: frango e carne temperados, arroz, feijão e legumes cozidos.</p></div>`;
+}
+
+function dietYear(el) {
+  const now = new Date(), y = now.getFullYear(), cur = y === 2027 ? now.getMonth() : y < 2027 ? -1 : 12;
+  const done = ROADMAP.filter((_, i) => state.roadmap[i]).length;
+  el.innerHTML = `<div class="hero">${ICON.star.replace('<svg', '<svg class="deco"')}<div class="k">Meta 2027</div><h3>Um hábito novo por mês</h3>
+      <p>Em vez de mudar tudo em janeiro e desistir em fevereiro, cada mês soma um hábito aos anteriores. Em dezembro, são 12 hábitos.</p>
+      <div class="meta"><span>${done}/12 conquistados</span><span>Fast food: até 2×/sem até março, 1×/sem a partir de abril</span></div></div>
+    ${cur === -1 ? `<div class="card small"><b>Dezembro é o aquecimento.</b> <span class="muted">Comece já pelo hábito de janeiro (água) para entrar em 2027 com ele pronto.</span></div>` : ''}
+    <div class="card">${ROADMAP.map(([m, t, d], i) => `<div class="month ${i === cur ? 'cur' : ''} ${state.roadmap[i] ? 'done' : ''}">
+      <div class="m">${m}</div><div class="grow"><b class="small">${esc(t)}</b><div class="xs muted">${esc(d)}</div></div>
+      <button class="check" data-rm="${i}" aria-label="Marcar ${m} como feito">✓</button></div>`).join('')}</div>`;
+  el.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { const i = +b.dataset.rm; state.roadmap[i] = !state.roadmap[i]; save(); render(); });
 }
 
 /* ---------- início ---------- */

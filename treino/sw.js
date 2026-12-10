@@ -1,5 +1,5 @@
 // Cache para funcionar offline na academia. Mude a versão ao publicar alterações.
-const CACHE = 'treino-v3';
+const CACHE = 'treino-v4';
 const FILES = ['./', 'index.html', 'app.js', 'manifest.webmanifest', 'icon.svg', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
