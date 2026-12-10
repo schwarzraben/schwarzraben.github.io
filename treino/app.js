@@ -151,7 +151,7 @@ const TIPS = [
 let state = load();
 function blank() {
   const p = TEMPLATES.seca.build();
-  return { version: 2, planName: p.name, workouts: p.workouts, schedule: p.schedule, sessions: [], active: null, profile: null, body: [], habits: {}, water: {}, meals: {}, fastfood: [], roadmap: {} };
+  return { version: 2, planName: p.name, workouts: p.workouts, schedule: p.schedule, sessions: [], active: null, profile: null, body: [], habits: {}, water: {}, meals: {}, fastfood: [], roadmap: {}, bottle: 700 };
 }
 function load() {
   let s = null;
@@ -325,8 +325,8 @@ function viewToday(v) {
     const pct = (a, b) => Math.min(100, Math.round(a / b * 100));
     tiles = `<div class="tiles">
       <div class="tile"><div class="lbl">Água <span class="${wa.tone}">${wa.status}</span></div>
-        <div class="val">${kg(wa.total / 1000)}<small> / ${kg(wa.goal / 1000)} L</small></div><div class="bar"><span style="width:${pct(wa.total, wa.goal)}%"></span></div>
-        <div class="add"><button class="btn lime" id="w250" style="flex:1;width:auto;padding:0 10px">+ 250 ml</button><button class="btn" id="wopen" aria-label="Abrir aba Água">›</button></div></div>
+        <div class="val">${kg(toBottles(wa.total))}<small> / ${kg(toBottles(wa.goal))} garrafas</small></div><div class="bar"><span style="width:${pct(wa.total, wa.goal)}%"></span></div>
+        <div class="add"><button class="btn lime" data-wq="0.25" style="flex:1;width:auto;padding:0">+¼</button><button class="btn lime" data-wq="0.5" style="flex:1;width:auto;padding:0">+½</button><button class="btn" id="wopen" aria-label="Abrir aba Água">›</button></div></div>
       <div class="tile"><div class="lbl">Passos <span>${pct(h.steps, g.steps)}%</span></div>
         <div class="val">${int(h.steps)}<small> / ${int(g.steps)}</small></div><div class="bar"><span style="width:${pct(h.steps, g.steps)}%"></span></div>
         <div class="add"><input inputmode="numeric" placeholder="Total hoje" id="stepsIn" aria-label="Passos de hoje"><button class="btn lime" id="stepsOk" aria-label="Salvar passos">✓</button></div></div>
@@ -350,7 +350,7 @@ function viewToday(v) {
   v.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
   v.querySelector('[data-act="resume"]')?.addEventListener('click', () => go('ativo'));
   v.querySelectorAll('[data-act="cardio"]').forEach(b => b.onclick = () => { h.cardio = !h.cardio; save(); render(); if (h.cardio) toast('Cardio registrado 🔥'); });
-  $('#w250', v)?.addEventListener('click', () => { addWater(250); toast('+250 ml 💧'); render(); });
+  v.querySelectorAll('[data-wq]').forEach(b => b.onclick = () => { const ml = Math.round(bottleMl() * +b.dataset.wq); addWater(ml); toast(`+ ${fmtBottles(ml)} 💧`); render(); });
   $('#wopen', v)?.addEventListener('click', () => go('agua'));
   v.querySelectorAll('[data-nexteat]').forEach(b => b.onclick = () => { toggleMeal(k, b.dataset.nexteat); render(); });
   const bindAdd = (inp, btn, fn) => { const el = $(inp, v), bt = $(btn, v); if (!el) return;
@@ -893,6 +893,16 @@ const nowHM = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d
 const hmToMin = t => { const [h, m] = String(t).split(':').map(Number); return h * 60 + (m || 0); };
 const waterLog = (k = dayKey()) => (state.water[k] ||= []);
 const waterTotal = (k = dayKey()) => (state.water[k] || []).reduce((t, e) => t + e.ml, 0);
+// Tudo em garrafas: a garrafa do usuário (padrão 700 ml), arredondando para ¼ de garrafa.
+const bottleMl = () => state.bottle > 0 ? state.bottle : 700;
+const toBottles = ml => Math.round(ml / bottleMl() * 4) / 4;
+function fmtBottles(ml) {
+  const q = toBottles(ml), w = Math.floor(q), fr = q - w;
+  const part = { 0.25: '¼', 0.5: 'meia', 0.75: '¾' }[fr];
+  if (!w) return fr === 0.5 ? 'meia garrafa' : fr ? `${part} de garrafa` : 'uns goles';
+  const base = `${w} garrafa${w > 1 ? 's' : ''}`;
+  return fr ? `${base} e ${part}` : base;
+}
 function isTrainingDay(k = dayKey()) {
   const s = state.schedule[fromKey(k).getDay()];
   return trainedOn(k) || !!state.habits[k]?.cardio || (k === dayKey() && !!s && s.kind !== 'descanso');
@@ -916,25 +926,27 @@ function waterAnalysis(k = dayKey()) {
   const expected = today ? Math.round(goal * Math.min(1, Math.max(0, (mins - START) / (END - START))) / 50) * 50 : goal;
   let status, tone;
   if (total >= goal) { status = 'Meta batida!'; tone = 'pos'; }
-  else if (!today) { status = `Faltaram ${int(goal - total)} ml`; tone = 'neg'; }
+  else if (!today) { status = `Faltou ${fmtBottles(goal - total)}`; tone = 'neg'; }
   else if (total - expected <= -500) { status = 'Atrasado'; tone = 'neg'; }
   else if (total - expected < -150) { status = 'Um pouco atrás'; tone = 'neg'; }
   else { status = 'No ritmo'; tone = 'pos'; }
   const notes = [];
   if (today && total < goal) {
-    if (mins < START) notes.push('Ao acordar, comece com um copo grande (300 ml). Já adianta a meta e ajuda a despertar.');
-    else if (total < expected) notes.push(`Pelo horário, o ideal seria estar em uns ${int(expected)} ml e você está em ${int(total)} ml. Beba ${int(Math.min(500, Math.ceil((expected - total) / 50) * 50))} ml nos próximos 30 minutos.`);
-    else notes.push(`Você está à frente do ritmo (${int(total)} ml de ${int(expected)} ml esperados até agora). Continue assim.`);
+    if (mins < START) notes.push(`Ao acordar, beba ¼ da garrafa (${int(bottleMl() / 4)} ml). Já adianta a meta e ajuda a despertar.`);
+    else if (total < expected) {
+      const need = Math.max(bottleMl() / 4, Math.min(bottleMl() * 0.75, expected - total));
+      notes.push(`Pelo horário, o ideal seria ter tomado ${fmtBottles(expected)} e você está em ${fmtBottles(total)}. Tome ${fmtBottles(need)} (${int(toBottles(need) * bottleMl())} ml) nos próximos 30 minutos.`);
+    } else notes.push(`Você está à frente do ritmo: ${fmtBottles(total)}, quando o esperado até agora era ${fmtBottles(expected)}. Continue assim.`);
     if (mins < END) {
       const left = goal - total, hours = Math.max(1, (END - Math.max(mins, START)) / 60);
-      notes.push(`Faltam ${int(left)} ml até a meta: cerca de ${int(Math.ceil(left / hours / 50) * 50)} ml por hora até as 22h.`);
+      notes.push(`Faltam ${fmtBottles(left)} (${int(left)} ml) até a meta: cerca de ${fmtBottles(left / hours)} por hora até as 22h.`);
     }
   }
   if (today && log.length && mins >= START && mins <= END) {
     const since = mins - hmToMin(log[log.length - 1].t);
-    if (since >= 120) notes.push(`Seu último registro foi há ${Math.floor(since / 60)}h${since % 60 ? pad(since % 60) : ''}. Hora de um copo.`);
+    if (since >= 120) notes.push(`Seu último registro foi há ${Math.floor(since / 60)}h${since % 60 ? pad(since % 60) : ''}. Hora de tomar ¼ da garrafa.`);
   }
-  if (today && !log.length && mins >= 10 * 60) notes.push('Nenhum registro hoje ainda. Comece agora com um copo de 300 ml.');
+  if (today && !log.length && mins >= 10 * 60) notes.push('Nenhum registro hoje ainda. Encha a garrafa e comece agora com ¼ dela.');
   if (total >= 1000) {
     const night = log.filter(e => hmToMin(e.t) >= 19 * 60).reduce((t, e) => t + e.ml, 0);
     if (night / total > 0.4) notes.push('Mais de 40% da água ficou para depois das 19h. Espalhe ao longo do dia: muita água à noite atrapalha o sono.');
@@ -950,7 +962,7 @@ function waterAnalysis(k = dayKey()) {
 
 function viewWater(v) {
   const k = dayKey(), a = waterAnalysis(k), log = waterLog(k);
-  setHeader('Água', `Meta de hoje: ${kg(a.goal / 1000)} L${isTrainingDay(k) ? ' · dia de treino' : ''}`);
+  setHeader('Água', `Meta de hoje: ${kg(toBottles(a.goal))} garrafas de ${int(bottleMl())} ml${isTrainingDay(k) ? ' · dia de treino' : ''}`);
   const R = 84, C = 2 * Math.PI * R, pct = Math.min(1, a.total / a.goal);
   const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); const dk = dayKey(d); return { dk, d, total: waterTotal(dk), goal: waterGoal(dk) }; });
   const logged = days.filter(x => x.total > 0);
@@ -964,38 +976,50 @@ function viewWater(v) {
         <circle cx="100" cy="100" r="${R}" fill="none" stroke="var(--lime)" stroke-width="16" stroke-linecap="round"
           stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - pct)).toFixed(1)}" transform="rotate(-90 100 100)" style="transition:stroke-dashoffset .4s"/>
       </svg>
-      <div class="wcenter"><b>${kg(a.total / 1000)} L</b><span>de ${kg(a.goal / 1000)} L · ${Math.round(pct * 100)}%</span><em class="${a.tone}">${a.status}</em></div>
+      <div class="wcenter"><b>${kg(toBottles(a.total))}</b><span>de ${kg(toBottles(a.goal))} garrafas</span><span>${kg(a.total / 1000)} L de ${kg(a.goal / 1000)} L · ${Math.round(pct * 100)}%</span><em class="${a.tone}">${a.status}</em></div>
     </div>
+    <div class="bottles">${Array.from({ length: Math.ceil(a.goal / bottleMl()) }, (_, i) => {
+      const fill = Math.min(1, Math.max(0, a.total / bottleMl() - i));
+      return `<svg viewBox="0 0 24 48" aria-hidden="true"><defs><clipPath id="bc${i}"><path d="${BOTTLE}"/></clipPath></defs>
+        <path d="${BOTTLE}" fill="var(--s2)"/><rect x="0" y="${(46 - 38 * fill).toFixed(1)}" width="24" height="48" fill="var(--lime)" clip-path="url(#bc${i})"/></svg>`; }).join('')}</div>
     <div class="qadd">
-      ${[[200, 'Copo'], [300, 'Copo grande'], [500, 'Garrafinha'], [750, 'Garrafa']].map(([ml, l]) => `<button data-ml="${ml}">${drop}<b>${ml}</b><span>${l}</span></button>`).join('')}
+      ${[[0.25, '¼'], [0.5, '½'], [0.75, '¾'], [1, '1']].map(([f, l]) => `<button data-ml="${Math.round(bottleMl() * f)}">${drop}<b>${l}</b><span>garrafa · ${int(bottleMl() * f)} ml</span></button>`).join('')}
     </div>
     <div class="card"><div class="row" style="gap:8px">
-      <input id="wml" inputmode="numeric" placeholder="Outra quantidade (ml)" aria-label="Quantidade em ml">
+      <input id="wml" inputmode="numeric" placeholder="ml" aria-label="Outra quantidade em ml">
       <input id="wt" type="time" value="${nowHM()}" style="width:124px;flex:none" aria-label="Horário">
       <button class="btn lime" id="wadd" style="flex:none">Adicionar</button></div>
-      <p class="xs muted" style="margin:8px 2px 0">Esqueceu de registrar? Ajuste o horário antes de adicionar.</p></div>
+      <p class="xs muted" style="margin:8px 2px 0">Esqueceu de registrar? Ajuste o horário antes de adicionar.</p>
+      <div class="row" style="margin-top:12px;gap:8px"><span class="small grow">Minha garrafa tem</span>
+        <input id="bml" inputmode="numeric" value="${int(bottleMl())}" style="width:90px;flex:none;text-align:center" aria-label="Tamanho da garrafa em ml"><span class="small">ml</span>
+        <button class="btn sm" id="bsave2">Salvar</button></div></div>
     <h2>Análise da sua nutri</h2>
     <div class="card tip-card"><div class="ex-ic">${ICON.chat}</div><ul class="notes">${a.notes.map(n => `<li>${esc(n)}</li>`).join('') || '<li>Tudo certo por aqui.</li>'}</ul></div>
     <h2>Hoje <small>${log.length} registro${log.length === 1 ? '' : 's'}</small></h2>
-    <div class="card">${log.length ? [...log].map((e, i) => ({ e, i })).reverse().map(({ e, i }) => `<div class="tl"><b>${e.t}</b><span class="grow">${int(e.ml)} ml</span>
-      <button class="btn sm ghost" data-wdel="${i}" aria-label="Apagar registro das ${e.t}">×</button></div>`).join('') : '<p class="small muted" style="margin:0">Toque num copo acima a cada vez que beber água.</p>'}</div>
+    <div class="card">${log.length ? [...log].map((e, i) => ({ e, i })).reverse().map(({ e, i }) => `<div class="tl"><b>${e.t}</b><span class="grow">${fmtBottles(e.ml)} <span class="muted small">· ${int(e.ml)} ml</span></span>
+      <button class="btn sm ghost" data-wdel="${i}" aria-label="Apagar registro das ${e.t}">×</button></div>`).join('') : '<p class="small muted" style="margin:0">Cada vez que tomar um pouco da garrafa, toque em ¼, ½, ¾ ou 1 acima.</p>'}</div>
     <h2>Últimos 7 dias</h2>
     <div class="stats">
-      <div class="stat"><span>Média</span><b>${avg ? kg(Math.round(avg / 100) / 10) : '–'}</b><em class="muted">L por dia</em></div>
+      <div class="stat"><span>Média</span><b>${avg ? kg(toBottles(avg)) : '–'}</b><em class="muted">garrafas/dia</em></div>
       <div class="stat"><span>Na meta</span><b>${days.filter(x => x.total >= x.goal).length}/7</b><em class="muted">dias</em></div>
       <div class="stat"><span>Sequência</span><b>${waterStreak()}</b><em class="muted">dias</em></div></div>
     <div class="card">
       <div class="wbars">${days.map(x => `<div class="wcol" title="${fmtDate(x.dk)}: ${int(x.total)} ml de ${int(x.goal)} ml">
-        <span class="v">${x.total ? kg(Math.round(x.total / 100) / 10) : ''}</span>
+        <span class="v">${x.total ? kg(toBottles(x.total)) : ''}</span>
         <div class="fill ${x.total >= x.goal ? 'ok' : ''}" style="height:${Math.max(2, x.total / top * 100 * 0.82)}%"></div>
         <div class="mark" style="bottom:${x.goal / top * 100 * 0.82}%"></div></div>`).join('')}</div>
       <div class="wlab">${days.map(x => `<span class="${x.dk === k ? 't' : ''}">${DOW[x.d.getDay()]}</span>`).join('')}</div>
-      <p class="xs muted" style="margin:10px 0 0">Barra verde: meta batida. Linha tracejada: a meta do dia (maior em dia de treino).</p></div>
+      <p class="xs muted" style="margin:10px 0 0">Números em garrafas. Barra verde: meta batida. Linha tracejada: a meta do dia (maior em dia de treino).</p></div>
     <div class="card small muted"><b style="color:var(--ink)">Como saber se está bem hidratado:</b> urina amarelo-clara é o melhor sinal.
       Escura indica pouca água. Transparente o dia todo indica que pode diminuir um pouco.
       Café e chá contam, mas refrigerante e bebida alcoólica não substituem a água.</div>`;
 
-  v.querySelectorAll('[data-ml]').forEach(b => b.onclick = () => { addWater(+b.dataset.ml); toast(`+${b.dataset.ml} ml 💧`); render(); });
+  v.querySelectorAll('[data-ml]').forEach(b => b.onclick = () => { addWater(+b.dataset.ml); toast(`+ ${fmtBottles(+b.dataset.ml)} 💧`); render(); });
+  $('#bsave2').onclick = () => {
+    const ml = Math.round(num($('#bml').value));
+    if (!(ml >= 200 && ml <= 3000)) { toast('Digite entre 200 e 3000 ml'); return; }
+    state.bottle = ml; save(); toast(`Garrafa de ${int(ml)} ml salva`); render();
+  };
   const add = () => {
     const ml = Math.round(num($('#wml').value)), t = $('#wt').value || nowHM();
     if (!(ml >= 20 && ml <= 2000)) { toast('Digite entre 20 e 2000 ml'); return; }
@@ -1032,6 +1056,7 @@ const MEALS = [
     { title: 'Frango com legumes', items: [F('Frango grelhado', 130, 'g', 210, 39), F('Arroz', 80, 'g', 105, 2, true), F('Legumes refogados', 150, 'g', 60, 3), FREE('Salada verde à vontade')] },
     { title: 'Crepioca de frango', items: [F('Ovo (para a crepioca)', 1, 'un', 70, 6), F('Goma de tapioca', 30, 'g', 105, 0, true), F('Frango desfiado', 100, 'g', 160, 31), FREE('Salada verde à vontade')] }] }
 ];
+const BOTTLE = 'M9 2h6v5c3.5 1.6 5 4 5 8v27a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V15c0-4 1.5-6.4 5-8z';
 const roundQty = (q, u) => u === 'g' || u === 'ml' ? Math.max(10, Math.round(q / 10) * 10) : u === 'fatia' ? Math.max(1, Math.round(q)) : Math.max(0.5, Math.round(q * 2) / 2);
 function fmtQty(x) {
   if (!x.qty) return '';
