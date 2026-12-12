@@ -8,6 +8,7 @@ import { get, list, put } from '@vercel/blob';
 const COOKIE = 'treino_auth';
 const MAX_BYTES = 3_500_000;
 const ID_RE = /^[a-z0-9]{6,32}$/;
+const MAX_PROFILES = 2; // app gratuito, só para duas pessoas
 
 const sha256 = async text => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))]
   .map(b => b.toString(16).padStart(2, '0')).join('');
@@ -82,6 +83,7 @@ export async function PUT(request) {
     const current = await readDoc(id);
     const hash = await pinHash(id, pin);
     if (current && !safeEqual(current.pinHash, hash)) return json({ error: 'PIN incorreto' }, 403);
+    if (!current) { const { blobs } = await list({ prefix: 'perfis/' }); if (blobs.length >= MAX_PROFILES) return json({ error: 'limite de perfis' }, 409); }
     const doc = {
       id, pinHash: hash, updatedAt: Number(body.updatedAt) || Date.now(),
       profile: body.profile || {}, data: body.data || {}, social: body.social || { kudos: [], comments: [] }

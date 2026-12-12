@@ -301,6 +301,27 @@ details.how summary{font-weight:650;font-size:14px;color:var(--lime)} details.ho
 .buy.done span,.buy.done b{text-decoration:line-through;color:var(--muted)}
 h4.sub{margin:14px 0 4px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 
+/* periodização e montador */
+.chips.wrapc{flex-wrap:wrap;overflow:visible;margin:8px 0 0;padding:0}
+.phase-row{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.phase-row:first-child{border-top:0}
+.pn{width:28px;height:28px;border-radius:50%;background:var(--lime);color:var(--lime-ink);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.week.mini .day{padding:6px 0}
+.week.mini .day b{font-size:11px;margin-top:3px}
+.week.mini .day.done{background:var(--lime-soft);color:var(--lime)} .week.mini .day.done b{color:var(--lime)}
+.week.mini .day.cardio{background:rgba(124,196,255,.12)} .week.mini .day.cardio b{color:var(--keep)}
+.pw{padding:10px 0;border-top:1px solid var(--line)} .pw:first-of-type{border-top:0}
+.card.phase .time{font-size:12px;color:var(--lime);font-weight:750;letter-spacing:.04em}
+.phbar{display:flex;gap:4px;margin-top:12px}
+.phbar i{flex:1;height:8px;border-radius:99px;background:var(--s3)}
+.phbar i.past{background:var(--lime);opacity:.5} .phbar i.cur{background:var(--lime)} .phbar i.leve{outline:1px dashed var(--keep);outline-offset:1px}
+/* fotos de progresso */
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.photos figure,.cmp figure{margin:0}
+.photos img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;display:block}
+.cmp img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;display:block}
+figcaption{font-size:11px;color:var(--muted);margin-top:4px;display:flex;justify-content:space-between}
+
 .empty{text-align:center;padding:40px 14px;color:var(--muted)}
 details>summary{cursor:pointer;list-style:none}
 details>summary::-webkit-details-marker{display:none}
@@ -340,6 +361,7 @@ details>summary::-webkit-details-marker{display:none}
 <datalist id="exlib"></datalist>
 <script src="exercises.js"></script>
 <script src="nutri.js"></script>
+<script src="planner.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

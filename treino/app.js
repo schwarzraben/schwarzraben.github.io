@@ -149,7 +149,7 @@ const lsSet = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 function blankData() {
   const p = TEMPLATES.seca.build();
   return { version: 3, planName: p.name, workouts: p.workouts, schedule: p.schedule, sessions: [], active: null, body: [], habits: {},
-    water: {}, meals: {}, fastfood: [], roadmap: {}, bottle: 700, checkins: {}, market: {} };
+    water: {}, meals: {}, fastfood: [], roadmap: {}, bottle: 700, checkins: {}, market: {}, setup: null, period: null, photos: [] };
 }
 function normalizeData(d) {
   const fresh = blankData(), st = { ...fresh, ...(d || {}) };
@@ -178,7 +178,7 @@ async function pushDoc() {
     const r = await fetch(`${API}?id=${doc.id}`, { method: 'PUT', headers: { 'content-type': 'application/json', 'x-pin': session.pin },
       body: JSON.stringify({ updatedAt: doc.updatedAt, profile: doc.profile, data: doc.data, social: doc.social }) });
     if (r.ok) { if (doc.updatedAt === sent) { doc.dirty = false; persist(); } syncState = doc.dirty ? 'pendente' : 'ok'; }
-    else syncState = r.status === 403 ? 'pin' : r.status === 404 ? 'local' : 'offline';
+    else syncState = r.status === 403 ? 'pin' : r.status === 409 ? 'limite' : r.status === 404 ? 'local' : 'offline';
   } catch { syncState = 'offline'; }
   pushing = false; paintSync();
   if (doc && doc.dirty && syncState === 'pendente') scheduleSync();
@@ -257,7 +257,7 @@ function historyOf(key, excludeId) {
   for (const s of state.sessions) {
     if (s.id === excludeId) continue;
     const it = s.items.find(i => i.key === key);
-    if (it && it.sets.length) out.push({ date: s.date, sets: it.sets });
+    if (it && it.sets.length) out.push({ date: s.date, sets: it.sets, phase: s.phase });
   }
   return out.sort((a, b) => b.date.localeCompare(a.date));
 }
@@ -270,21 +270,30 @@ function stallCount(hist, W, nSets) {
   return n;
 }
 function suggest(cfg, excludeId) {
+  if (cfg.kind) cfg = { ...cfg, ...rx(cfg) };
   const { sets, repMin, repMax, inc } = cfg;
   const hist = historyOf(norm(cfg.name), excludeId);
   if (!hist.length) return { status: 'new', w: null, reps: Array(sets).fill(repMin),
     text: `Primeira vez: escolha uma carga que permita ${repMin} a ${repMax} repetições com técnica perfeita, parando 1 ou 2 antes da falha. Anote e o app ajusta a partir daí.` };
+  const ph = cfg.kind ? currentPhase() : null;
+  if (ph && hist[0].phase != null && hist[0].phase !== ph.id) {
+    const best = Math.max(...hist[0].sets.map(s => e1rm(s.w, s.r)));
+    const w = Math.max(inc, roundTo(best / (1 + (repMin + 2) / 30), inc));
+    return { status: 'phase', w, reps: Array(sets).fill(repMin),
+      text: `Nova fase (${ph.name}): faixa de ${repMin} a ${repMax} repetições. Pela sua força no último treino, comece com ${kg(w)} kg. Se passar de ${repMax} com folga, suba na próxima.` };
+  }
   const work = hist[0].sets.slice(0, sets), W = topWeight(work);
   const complete = work.length >= sets && work.every(s => s.w >= W);
   const allMax = complete && work.every(s => s.r >= repMax), allMin = complete && work.every(s => s.r >= repMin);
   const stalls = stallCount(hist, W, sets);
   if (allMax) { const w = Math.round((W + inc) * 100) / 100; return { status: 'up', w, reps: Array(sets).fill(repMin), text: `Você fez ${sets}×${repMax} com ${kg(W)} kg. Suba para ${kg(w)} kg e recomece em ${repMin} repetições.` }; }
-  if (stalls >= 2) { const w = Math.max(inc, roundTo(W * 0.9, inc)); return { status: 'down', w, reps: Array(sets).fill(repMax), text: `${stalls + 1} treinos seguidos sem evoluir com ${kg(W)} kg. Reduza para ${kg(w)} kg e reconstrua a partir daí.` }; }
+  if (stalls >= 2) return { status: 'keep', w: W, reps: Array.from({ length: sets }, (_, i) => Math.min(repMax, Math.max(repMin, (work[i]?.r ?? repMin) + 1))),
+    text: `${stalls + 1} treinos com ${kg(W)} kg. Sem pressa: mantenha a carga até completar ${sets}×${repMax}, aí ela sobe. Capriche no sono, na proteína e na técnica.` };
   if (allMin) { const reps = Array.from({ length: sets }, (_, i) => Math.min(repMax, (work[i]?.r ?? repMin) + 1)); return { status: 'keep', w: W, reps, text: `Mantenha ${kg(W)} kg e tente 1 repetição a mais por série. Ao fazer ${sets}×${repMax}, a carga sobe.` }; }
   return { status: 'keep', w: W, reps: Array(sets).fill(repMin), text: `No último treino alguma série ficou abaixo de ${repMin} repetições. Mantenha ${kg(W)} kg e busque ${repMin} em todas.` };
 }
-const STATUS = { up: ['up', '▲ Subir'], keep: ['keep', '● Manter'], down: ['down', '▼ Deload'], new: ['new', 'Novo'] };
-const estMin = w => Math.round(5 + w.exercises.reduce((t, e) => t + e.sets * (40 + e.rest), 0) / 60 + (w.finMin || 0));
+const STATUS = { up: ['up', '▲ Subir'], keep: ['keep', '● Manter'], down: ['down', '▼ Deload'], new: ['new', 'Novo'], phase: ['keep', '◆ Nova fase'] };
+const estMin = w => Math.round(5 + w.exercises.reduce((t, e) => { const r = rx(e); return t + r.sets * (40 + r.rest); }, 0) / 60 + (w.finMin || 0));
 const workoutById = id => state.workouts.find(w => w.id === id);
 
 /* ---------- check-ins e semana ---------- */
@@ -320,9 +329,9 @@ function checkIn(k, kind = 'presenca') {
 
 /* ---------- navegação ---------- */
 let tab = 'hoje', treinoTab = 'semana', perfilTab = 'feed', evoTab = 'corpo';
-let editing = null, exDetail = null, viewingId = null, editProfile = false, weekOff = 0, monthOff = 0, muscleFilter = '';
+let plannerOpen = false, editing = null, exDetail = null, viewingId = null, editProfile = false, weekOff = 0, monthOff = 0, muscleFilter = '';
 let progressKey = null, progressMetric = 'e1rm', bodyMetric = 'weight';
-function go(t, opts = {}) { tab = t; editing = null; exDetail = null; editProfile = false; viewingId = opts.person || null; render(); scrollTo(0, 0); }
+function go(t, opts = {}) { tab = t; editing = null; exDetail = null; editProfile = false; plannerOpen = !!opts.planner; viewingId = opts.person || null; render(); scrollTo(0, 0); }
 function openEditProfile() { tab = 'perfil'; viewingId = null; editProfile = true; render(); scrollTo(0, 0); }
 function openExercise(name) { exDetail = name; render(); scrollTo(0, 0); }
 
@@ -416,7 +425,9 @@ async function viewOnboarding() {
       session = { id, pin }; lsSet(LS.session, session);
       doc = { id, updatedAt: Date.now(), profile, data, social: { kudos: [], comments: [] }, dirty: true }; state = doc.data; persist();
       others = (onbList || []).slice(); lsSet(LS.others, others);
-      tab = 'hoje'; render(); await pushDoc(); toast(syncState === 'ok' ? 'Perfil criado ✓' : 'Perfil criado neste celular');
+      tab = 'hoje'; render(); await pushDoc();
+      if (syncState === 'limite') { localStorage.removeItem(LS.doc(id)); localStorage.removeItem(LS.session); session = null; doc = null; state = null; onbMode = 'list'; onbList = null; render(); return toast('Este app é só para 2 pessoas e os 2 perfis já existem. Entre no seu perfil.'); }
+      toast(syncState === 'ok' ? 'Perfil criado ✓' : 'Perfil criado neste celular');
     };
     return;
   }
@@ -524,7 +535,8 @@ function viewToday(v) {
       ${sch.kind === 'treino' && workoutById(sch.id)?.finisher ? `<button class="btn block ${state.habits[k]?.cardio ? '' : 'lime'}" data-act="cardio">${state.habits[k]?.cardio ? '✓ Finalizador feito' : 'Marcar finalizador de cardio'}</button>` : ''}</div>`;
   } else if (sch.kind === 'treino' && workoutById(sch.id)) {
     const w = workoutById(sch.id), ups = w.exercises.filter(e => suggest(e).status === 'up').length;
-    hero = `<div class="hero">${ICON.dumbbell.replace('<svg', '<svg class="deco"')}<div class="k">Treino de hoje</div><h3>${esc(w.name)}</h3><p>${esc(w.focus || '')}</p>
+    const ph = currentPhase();
+    hero = `<div class="hero">${ICON.dumbbell.replace('<svg', '<svg class="deco"')}<div class="k">Treino de hoje${ph ? ` · ${ph.leve ? 'semana leve' : 'fase ' + ph.name}` : ''}</div><h3>${esc(w.name)}</h3><p>${esc(w.focus || '')}</p>
       <div class="meta"><span>${w.exercises.length} exercícios</span><span>~${estMin(w)} min</span>${ups ? `<span>▲ ${ups} para subir carga</span>` : ''}</div>
       <div class="g2"><button class="btn" data-start="${w.id}">Começar treino</button><button class="btn ghost-dark" data-act="checkin">Só check-in</button></div></div>`;
   } else if (sch.kind === 'cardio') {
@@ -538,6 +550,7 @@ function viewToday(v) {
   v.innerHTML = `<div class="card weekcard"><div class="row between"><b>Sua semana</b><span class="small"><b class="${done >= goal ? 'pos' : ''}">${done} de ${goal}</b> treinos${streak > 1 ? ` · 🔥 ${streak} semanas` : ''}</span></div>
       ${weekStrip()}<div class="bar"><span style="width:${Math.min(100, done / goal * 100)}%"></span></div></div>
     ${hero}
+    ${state.period ? '' : phaseCard()}
     <div class="card"><div class="row between"><div><b>Água</b><div class="small muted">${kg(wa.count)} de ${wa.goalBottles} garrafas${wa.count >= wa.goalBottles ? ' · meta batida!' : ''}</div></div>
       <button class="btn lime sm" data-act="bottle">+ Garrafa completa</button></div>${bottlesRow(wa, 'sm')}</div>
     ${nextMealHtml(k)}
@@ -545,6 +558,7 @@ function viewToday(v) {
     <h2>Recado do seu personal</h2><div class="card tip-card"><div class="ex-ic">${ICON.chat}</div><p style="margin:0" class="small">${esc(TIPS[Math.floor(now / 864e5) % TIPS.length])}</p></div>`;
   v.querySelectorAll('[data-start]').forEach(b => b.onclick = () => startWorkout(b.dataset.start));
   v.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+  v.querySelectorAll('[data-planner]').forEach(b => b.onclick = () => go('treino', { planner: true }));
   v.querySelectorAll('[data-nexteat]').forEach(b => b.onclick = () => { toggleMeal(k, b.dataset.nexteat); render(); });
   v.querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
     const a = b.dataset.act;
@@ -559,12 +573,14 @@ function viewToday(v) {
 
 /* ---------- TREINO ---------- */
 function viewTraining(v) {
+  if (plannerOpen) return viewPlanner(v);
   if (editing) return viewEdit(v);
   setHeader('Treino', `Plano: ${state.planName || 'personalizado'} · meta de ${weekGoal()} treinos por semana`);
   const tabs = { semana: 'Semana', plano: 'Plano', exercicios: 'Exercícios' };
   v.innerHTML = `<div class="pills">${Object.entries(tabs).map(([k, l]) => `<button data-tt="${k}" class="${treinoTab === k ? 'on' : ''}">${l}</button>`).join('')}</div><div id="tt"></div>`;
   v.querySelectorAll('[data-tt]').forEach(b => b.onclick = () => { treinoTab = b.dataset.tt; render(); });
   ({ semana: trainWeek, plano: trainPlan, exercicios: trainLibrary })[treinoTab]($('#tt'));
+  v.querySelectorAll('[data-planner]').forEach(b => b.onclick = () => { plannerOpen = true; render(); scrollTo(0, 0); });
 }
 
 function trainWeek(el) {
@@ -595,14 +611,14 @@ function trainWeek(el) {
   }
   const weeks = Array.from({ length: 8 }, (_, i) => { const m = addDays(mondayOf(new Date()), (i - 7) * 7); return { m, c: weekCount(m) }; });
   const maxC = Math.max(goal, ...weeks.map(w => w.c));
-  el.innerHTML = `<div class="card">
+  el.innerHTML = phaseCard() + `<div class="card">
       <div class="row between"><button class="btn icon" data-wk="-1" aria-label="Semana anterior">‹</button><div class="center"><b>${label}</b><div class="xs muted">${weekOff === 0 ? 'Esta semana' : weekOff === -1 ? 'Semana passada' : `${-weekOff} semanas atrás`}</div></div>
         <button class="btn icon" data-wk="1" aria-label="Próxima semana" ${weekOff >= 0 ? 'disabled' : ''}>›</button></div>
       <div class="row between" style="margin:14px 0 6px"><span class="small muted">Treinos na semana</span><b class="${done >= goal ? 'pos' : ''}">${done} de ${goal}${done >= goal ? ' ✓' : ''}</b></div>
       <div class="bar"><span style="width:${Math.min(100, done / goal * 100)}%"></span></div>
       <div style="margin-top:8px">${rows}</div></div>
     <h2>Calendário <span class="row" style="gap:6px"><button class="btn icon" data-mo="-1" aria-label="Mês anterior">‹</button><button class="btn icon" data-mo="1" aria-label="Próximo mês" ${monthOff >= 0 ? 'disabled' : ''}>›</button></span></h2>
-    <div class="card"><div class="center" style="margin-bottom:10px"><b style="text-transform:capitalize">${base.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}</b></div>
+    <div class="card"><div class="center" style="margin-bottom:10px"><b>${(m => m[0].toUpperCase() + m.slice(1))(base.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }))}</b></div>
       <div class="cal">${['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map(x => `<div class="cal-h">${x}</div>`).join('')}${cells}</div>
       <div class="legend"><span><i class="lgd done"></i>Treinou</span><span><i class="lgd missed"></i>Faltou</span><span><i class="lgd cardio"></i>Cardio</span></div>
       <div class="stats" style="margin:14px 0 0"><div class="stat"><span>Treinos</span><b>${trained}</b><em class="muted">no mês</em></div>
@@ -624,11 +640,12 @@ function trainPlan(el) {
   const lock = state.active ? 'disabled' : '';
   const opts = cur => [`<option value="descanso" ${cur.kind === 'descanso' ? 'selected' : ''}>Descanso</option>`, `<option value="cardio" ${cur.kind === 'cardio' ? 'selected' : ''}>Cardio</option>`,
     ...state.workouts.map(w => `<option value="w:${w.id}" ${cur.kind === 'treino' && cur.id === w.id ? 'selected' : ''}>${esc(w.name)}</option>`)].join('');
-  el.innerHTML = `${state.workouts.map(w => `<div class="card">
+  el.innerHTML = phaseCard(true) + `<button class="btn lime block" data-planner ${lock} style="margin-bottom:12px">${ICON.bolt.replace('<svg', '<svg width="18" height="18"')} ${state.setup ? 'Remontar meu treino' : 'Montar meu treino com o app'}</button>
+    ${state.workouts.map(w => `<div class="card">
       <div class="row between"><div class="grow"><h3>${esc(w.name)}</h3><div class="small muted">${esc(w.focus || '')} · ~${estMin(w)} min</div></div><span class="chip">${w.exercises.length} exerc.</span></div>
-      <div style="margin-top:10px">${w.exercises.map(e => { const s = suggest(e), [c, l] = STATUS[s.status], info = exInfo(e.name);
+      <div style="margin-top:10px">${w.exercises.map(e => { const s = suggest(e), [c, l] = STATUS[s.status], info = exInfo(e.name), r = rx(e);
         return `<button class="ex-row" data-ex="${esc(e.name)}">${exThumb(e.name)}<span class="grow"><b>${esc(e.name)}</b>
-          <span class="xs muted">${e.sets} × ${e.repMin}–${e.repMax}${s.w != null ? ` · ${kg(s.w)} kg` : ''}${info ? ' · ' + info.p.map(m => MUSCLES[m]).join(', ') : ''}</span></span><span class="chip ${c}">${l}</span></button>`; }).join('')}
+          <span class="xs muted">${r.sets} × ${r.repMin}–${r.repMax} · pausa ${r.rest}s${s.w != null ? ` · ${kg(s.w)} kg` : ''}${info ? ' · ' + info.p.map(m => MUSCLES[m]).join(', ') : ''}</span></span><span class="chip ${c}">${l}</span></button>`; }).join('')}
       ${w.finisher ? `<div class="ex-row static"><span class="ex-ic">${ICON.flame}</span><span class="grow"><b>Finalizador</b><span class="xs muted">${esc(w.finisher)} · ${w.finMin || 10} min</span></span></div>` : ''}</div>
       <div class="g2" style="margin-top:12px"><button class="btn lime" data-start="${w.id}" ${lock}>Iniciar</button><button class="btn" data-edit="${w.id}" ${lock}>Editar</button></div></div>`).join('')}
     <button class="btn ghost block" id="addW" ${lock}>+ Nova ficha</button>
@@ -677,8 +694,8 @@ function viewExercise(v) {
     <div class="card"><h3>Como fazer</h3><ol class="notes steps">${info.how.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
       <h3 style="margin-top:14px">Erros comuns</h3><ul class="notes">${info.errors.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
       <p class="small muted" style="margin:12px 0 0">Ritmo: 2 a 3 segundos na descida, sem quicar, subida firme. Solte o ar na fase de força.</p></div>` : '<div class="card small muted">Este exercício ainda não tem foto e descrição na biblioteca.</div>'}
-    ${inPlan.length ? `<div class="card"><h3>No seu plano</h3>${inPlan.map(({ w, e }) => `<div class="food"><span>${esc(w.name)}</span><span>${e.sets} × ${e.repMin}–${e.repMax} · pausa ${e.rest}s</span></div>
-      <p class="small" style="margin:6px 0 10px">${esc(suggest(e).text)}</p>`).join('')}</div>` : ''}
+    ${inPlan.length ? `<div class="card"><h3>No seu plano</h3>${inPlan.map(({ w, e }) => { const r = rx(e); return `<div class="food"><span>${esc(w.name)}</span><span>${r.sets} × ${r.repMin}–${r.repMax} · pausa ${r.rest}s</span></div>
+      <p class="small" style="margin:6px 0 10px">${esc(suggest(e).text)}</p>`; }).join('')}</div>` : ''}
     ${hist.length ? `<div class="card"><h3>Seu histórico</h3><div class="stats" style="margin:10px 0"><div class="stat"><span>Recorde</span><b>${kg(topWeight(all))}</b><em class="muted">kg</em></div>
       <div class="stat"><span>Força est.</span><b>${int(Math.max(...all.map(s => e1rm(s.w, s.r))))}</b><em class="muted">kg (1RM)</em></div><div class="stat"><span>Sessões</span><b>${hist.length}</b></div></div>
       ${hist.slice(0, 5).map(h => `<div class="food"><span>${fmtDate(h.date)}</span><span>${h.sets.map(s => `${kg(s.w)}×${s.r}`).join(' · ')}</span></div>`).join('')}</div>` : ''}`;
@@ -695,6 +712,7 @@ function viewEdit(v) {
       <div class="g2" style="margin-top:10px"><div><label class="f">Foco</label><input data-w="focus" value="${esc(w.focus || '')}"></div>
       <div><label class="f">Finalizador (min)</label><input data-w="finMin" inputmode="numeric" value="${w.finMin || ''}" placeholder="0"></div></div>
       <label class="f" style="margin-top:10px">Finalizador (cardio no fim)</label><input data-w="finisher" value="${esc(w.finisher || '')}">
+      ${state.period ? '<p class="xs muted" style="margin:10px 0 0">Plano com periodização: repetições e pausas seguem a fase atual. Aqui você muda exercícios, séries e aumento de carga.</p>' : ''}
       ${w.exercises.map((e, ei) => `<div class="ex-edit" data-e="${ei}"><label class="f">Exercício ${ei + 1}</label><input list="exlib" data-k="name" value="${esc(e.name)}">
         <div class="g4" style="margin-top:8px"><div><label class="f">Séries</label><input inputmode="numeric" data-k="sets" value="${e.sets}"></div>
           <div><label class="f">Reps mín.</label><input inputmode="numeric" data-k="repMin" value="${e.repMin}"></div>
@@ -743,9 +761,10 @@ function startWorkout(id) {
   const w = workoutById(id);
   if (!w || !w.exercises.length) return toast('Adicione exercícios a esta ficha primeiro');
   if (state.active) return go('ativo');
-  state.active = { id: uid(), workoutId: w.id, name: w.name, start: new Date().toISOString(), finisher: w.finisher || '', finMin: w.finMin || 0,
-    items: w.exercises.map(e => { const s = suggest(e);
-      return { name: e.name, cfg: { sets: e.sets, repMin: e.repMin, repMax: e.repMax, inc: e.inc, rest: e.rest }, sug: { status: s.status, text: s.text, w: s.w }, sets: s.reps.map(r => ({ w: s.w ?? '', r, done: false })) }; }) };
+  const ph = currentPhase();
+  state.active = { id: uid(), workoutId: w.id, name: w.name, start: new Date().toISOString(), finisher: w.finisher || '', finMin: w.finMin || 0, phase: ph ? ph.id : null, phaseName: ph ? (ph.leve ? `${ph.name} · semana leve` : ph.name) : '',
+    items: w.exercises.map(e => { const s = suggest(e), r = rx(e);
+      return { name: e.name, cfg: { sets: r.sets, repMin: r.repMin, repMax: r.repMax, inc: r.inc, rest: r.rest }, sug: { status: s.status, text: s.text, w: s.w }, sets: s.reps.map(x => ({ w: s.w ?? '', r: x, done: false })) }; }) };
   if (!state.checkins[dayKey()]) state.checkins[dayKey()] = { at: nowHM(), kind: 'treino' };
   save(); go('ativo');
 }
@@ -753,7 +772,7 @@ const heavy = info => info && ['quadriceps', 'peito', 'costas', 'posteriores', '
 function viewActive(v) {
   const a = state.active;
   const done = a.items.reduce((n, it) => n + it.sets.filter(s => s.done).length, 0), total = a.items.reduce((n, it) => n + it.sets.length, 0);
-  setHeader(a.name, `${done} de ${total} séries · começou ${new Date(a.start).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`);
+  setHeader(a.name, `${a.phaseName ? a.phaseName + ' · ' : ''}${done} de ${total} séries · começou ${new Date(a.start).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`);
   const h = (state.habits[dayKey(a.start)] ||= {});
   v.innerHTML = `<div class="progress-top"><span style="width:${total ? done / total * 100 : 0}%"></span></div>` + a.items.map((it, i) => {
     const [cls, lbl] = STATUS[it.sug.status], info = exInfo(it.name), last = historyOf(norm(it.name), a.id)[0];
@@ -808,7 +827,7 @@ function finishWorkout() {
   const prs = [];
   for (const it of items) { const prev = historyOf(it.key).flatMap(h => h.sets), best = Math.max(...it.sets.map(s => e1rm(s.w, s.r))); if (prev.length && best > Math.max(...prev.map(s => e1rm(s.w, s.r))) + 0.01) prs.push(it.name); }
   const end = new Date(), k = dayKey(a.start);
-  state.sessions.push({ id: a.id, workoutId: a.workoutId, name: a.name, date: a.start, end: end.toISOString(), items });
+  state.sessions.push({ id: a.id, workoutId: a.workoutId, name: a.name, date: a.start, end: end.toISOString(), items, phase: a.phase ?? null });
   state.checkins[k] = { at: new Date(a.start).toTimeString().slice(0, 5), kind: 'treino' };
   state.active = null; save(); stopRest();
   const st = sessionStats(state.sessions[state.sessions.length - 1]), w = workoutById(a.workoutId);
@@ -938,11 +957,15 @@ function viewProfile(v) {
   if (perfilTab === 'conquistas') evoBadges(el);
   bindFeed(v);
 }
-function readPhoto(file) {
+function readPhoto(file, size = 320, q = 0.82, square = true) {
   return new Promise((res, rej) => {
     const img = new Image(), url = URL.createObjectURL(file);
-    img.onload = () => { const s = 320, c = document.createElement('canvas'); c.width = c.height = s; const m = Math.min(img.width, img.height);
-      c.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, s, s); URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', 0.82)); };
+    img.onload = () => {
+      const c = document.createElement('canvas'), ctx = c.getContext('2d');
+      if (square) { const m = Math.min(img.width, img.height); c.width = c.height = size; ctx.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, size, size); }
+      else { const k = Math.min(1, size / img.width); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); ctx.drawImage(img, 0, 0, c.width, c.height); }
+      URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', q));
+    };
     img.onerror = rej; img.src = url;
   });
 }
@@ -1008,6 +1031,11 @@ function evoBody(el) {
     ${risk ? `<div class="card small tip-card"><div class="ex-ic">${ICON.ruler}</div><div>Cintura de <b>${kg(waistNow)} cm</b>: <b class="${risk[0]}">${risk[1]}</b>. <span class="muted">Referência: abaixo de ${lim[0]} cm.</span></div></div>` : ''}
     <div class="card"><h3 style="margin-bottom:10px">Registrar medidas</h3><div class="g2"><div><label class="f">Peso (kg)</label><input id="bw" inputmode="decimal"></div><div><label class="f">Cintura (cm)</label><input id="bc" inputmode="decimal"></div></div>
       <button class="btn lime block" id="bsave2" style="margin-top:10px">Salvar medidas de hoje</button><p class="xs muted" style="margin:8px 0 0">Meça 1× por semana, no mesmo dia, de manhã e em jejum.</p></div>
+    <div class="card"><div class="row between"><h3>Fotos de progresso</h3><label class="btn sm lime">${ICON.camera.replace('<svg', '<svg width="16" height="16"')} Adicionar<input type="file" id="ph" accept="image/*" hidden></label></div>
+      <p class="xs muted" style="margin:6px 0 10px">Só você vê. Tire sempre no mesmo lugar, com a mesma luz, 1× por mês.</p>
+      ${state.photos.length >= 2 ? `<div class="g2 cmp">${[state.photos[0], state.photos[state.photos.length - 1]].map(f => `<figure><img src="${f.img}" alt="Foto de ${fmtDate(f.date)}"><figcaption>${fmtDate(f.date, { day: '2-digit', month: 'short', year: 'numeric' })}</figcaption></figure>`).join('')}</div>` : ''}
+      ${state.photos.length ? `<div class="photos">${[...state.photos].reverse().map(f => `<figure><img src="${f.img}" alt="Foto de ${fmtDate(f.date)}"><figcaption>${fmtDate(f.date)} <button class="linkish" data-delph="${f.id}" aria-label="Apagar foto">×</button></figcaption></figure>`).join('')}</div>`
+        : '<p class="small muted" style="margin:0">Nenhuma foto ainda. A primeira foto vira o seu "antes".</p>'}</div>
     <div class="card"><div class="pills" style="background:var(--s2)"><button data-bm="weight" class="${bodyMetric === 'weight' ? 'on' : ''}">Peso</button><button data-bm="waist" class="${bodyMetric === 'waist' ? 'on' : ''}">Cintura</button></div><div class="chart" id="chart"></div></div>`;
   el.querySelectorAll('[data-bm]').forEach(b => b.onclick = () => { bodyMetric = b.dataset.bm; render(); });
   $('#bsave2').onclick = () => {
@@ -1017,6 +1045,13 @@ function evoBody(el) {
     if (w > 0) { e.weight = Math.round(w * 10) / 10; doc.profile.weight = e.weight; } if (c > 0) e.waist = Math.round(c * 10) / 10;
     save(); toast('Medidas salvas'); render();
   };
+  $('#ph').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    if (state.photos.length >= 24) return toast('Limite de 24 fotos. Apague uma antiga para adicionar.');
+    try { const img = await readPhoto(f, 540, 0.72, false); state.photos.push({ id: uid(), date: dayKey(), img }); state.photos.sort((a, b) => a.date.localeCompare(b.date)); save(); render(); toast('Foto salva'); }
+    catch { toast('Não consegui ler a imagem'); }
+  };
+  el.querySelectorAll('[data-delph]').forEach(b => b.onclick = () => { if (confirm('Apagar esta foto?')) { state.photos = state.photos.filter(x => x.id !== b.dataset.delph); save(); render(); } });
   drawChart($('#chart'), bodyMetric === 'weight' ? wS : cS, bodyMetric === 'weight' ? 'kg' : 'cm', p => fmtDate(p.date, { day: '2-digit', month: 'short', year: 'numeric' }), 'Registre medidas em dias diferentes para ver o gráfico.');
 }
 const METRICS = { e1rm: { label: 'Força (1RM)', of: sets => Math.max(...sets.map(s => e1rm(s.w, s.r))) }, top: { label: 'Carga máx.', of: sets => topWeight(sets) }, vol: { label: 'Volume', of: sets => sets.reduce((t, s) => t + s.w * s.r, 0) } };
