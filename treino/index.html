@@ -28,7 +28,7 @@ header{padding:calc(18px + env(safe-area-inset-top)) 18px 6px;max-width:720px;ma
 header .t{flex:1;min-width:0}
 header h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.035em;line-height:1.1}
 header p{margin:3px 0 0;color:var(--muted);font-size:14px}
-.avatar{width:44px;height:44px;border-radius:50%;background:var(--lime);color:var(--lime-ink);display:grid;place-items:center;font-weight:800;font-size:18px;flex:none;border:0;cursor:pointer}
+.avatar{position:relative;width:44px;height:44px;border-radius:50%;background:none;padding:0;flex:none;border:0;cursor:pointer}
 main{max-width:720px;margin:auto;padding:12px 16px 24px}
 h2{font-size:19px;margin:26px 2px 12px;font-weight:750;letter-spacing:-.02em;display:flex;align-items:center;justify-content:space-between}
 h2 small{font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0}
@@ -65,15 +65,16 @@ label.f{display:block;font-size:12px;color:var(--muted);margin:0 0 5px 2px;font-
 .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 
 /* semana */
-.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:6px 0 16px}
-.day{background:var(--s1);border-radius:16px;padding:8px 0 10px;text-align:center;font-size:12px;color:var(--muted);border:0;font-family:inherit;cursor:default}
-.day b{display:block;font-size:16px;color:var(--ink);margin-top:2px}
-.day i{display:block;width:6px;height:6px;border-radius:50%;margin:6px auto 0;background:var(--s3)}
-.day.done i{background:var(--lime)}
-.day.today{background:var(--lime);color:var(--lime-ink)}
-.day.today b{color:var(--lime-ink)}
-.day.today i{background:var(--lime-ink);opacity:.35}
-.day.today.done i{opacity:1}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0 12px}
+.day{background:var(--s2);border-radius:14px;padding:7px 0 8px;text-align:center;font-size:11px;color:var(--muted)}
+.day b{display:block;font-size:15px;color:var(--ink);margin-top:1px}
+.day i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;margin:5px auto 0;background:var(--s3)}
+.day i svg{width:12px;height:12px}
+.day.done i{background:var(--lime);color:var(--lime-ink)}
+.day.missed i{background:rgba(255,107,107,.18);color:var(--bad)}
+.day.cardio i{background:rgba(124,196,255,.18);color:var(--keep)}
+.day.today{box-shadow:inset 0 0 0 2px var(--lime)}
+.day.today b{color:var(--lime)}
 
 /* destaque */
 .hero{background:var(--lime);color:var(--lime-ink);border-radius:26px;padding:20px;margin-bottom:12px;position:relative;overflow:hidden}
@@ -198,6 +199,7 @@ th{color:var(--muted);font-weight:600;font-size:12px}
 .meal.eaten{box-shadow:inset 0 0 0 2px var(--lime)}
 .food{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:14px;border-top:1px dashed var(--line)}
 .food:first-child{border-top:0}
+.food.wrapr span:last-child{white-space:normal;text-align:right}
 .food span:last-child{color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
 .month{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
 .month:first-child{border-top:0}
@@ -211,6 +213,93 @@ th{color:var(--muted);font-weight:600;font-size:12px}
 .swap .arrow{color:var(--lime);text-align:center;font-weight:800}
 .swap small{display:block;color:var(--muted);font-size:12px}
 .ffbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+
+/* perfis e feed */
+.av{border-radius:50%;object-fit:cover;display:inline-grid;place-items:center;background:var(--lime);color:var(--lime-ink);font-weight:800;flex:none;vertical-align:middle}
+.syncdot{position:absolute;right:-1px;bottom:-1px;width:13px;height:13px;border-radius:50%;border:2.5px solid var(--bg);background:var(--faint)}
+.syncdot.ok{background:var(--lime)} .syncdot.wait{background:var(--down)} .syncdot.err{background:var(--bad)}
+body.onb nav.tabs{display:none}
+.center{text-align:center}
+.pin{text-align:center;font-size:28px;letter-spacing:.5em;font-weight:800;max-width:210px;margin:14px auto 0;display:block}
+.pin.sm{font-size:20px;letter-spacing:.3em;max-width:none;margin:0}
+.person{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;color:inherit;font:inherit;text-align:left;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.person:first-child{border-top:0} .person b{display:block}
+.linkish{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;flex:none}
+.crew{display:flex;flex-direction:column;align-items:center;gap:4px}
+.phead{background:var(--s1);border-radius:var(--r);padding:0 16px 16px;margin-bottom:12px;text-align:center;overflow:hidden}
+.phead .cover{height:84px;margin:0 -16px;background:linear-gradient(135deg,var(--lime) 0%,#5c7a0a 100%)}
+.pav{margin-top:-46px} .pav .av{border:4px solid var(--s1)} .pav.static{margin-top:0}
+.phead h3{font-size:22px;margin-top:6px}
+.stats.four{grid-template-columns:repeat(4,1fr);gap:8px} .stats.four .stat{text-align:center;padding:10px 4px} .stats.four b{font-size:20px}
+.feed h3{font-size:18px}
+.fstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fstats span{display:block;font-size:11px;color:var(--muted)} .fstats b{font-size:17px;font-variant-numeric:tabular-nums}
+.comments{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;display:grid;gap:8px}
+.cm{display:flex;gap:8px;align-items:flex-start}
+.btn.ghost-dark{background:transparent;border:1.5px solid var(--lime-ink);color:var(--lime-ink)}
+/* exercícios */
+.frames{position:relative;display:block;flex:none;border-radius:12px;overflow:hidden;background:#e9e9e6}
+.frames img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.frames img:last-child{animation:frame 2.2s steps(1) infinite}
+@keyframes frame{0%{opacity:0}50%{opacity:1}}
+.frames.sm{width:60px;height:42px}
+.frames.md{width:96px;height:64px}
+.frames.lg{width:100%;aspect-ratio:3/2;border-radius:16px}
+.excard .frames{width:100%;height:auto;aspect-ratio:3/2}
+button.ex-row{width:100%;background:none;border:0;border-top:1px solid var(--line);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.ex-row b{display:block;font-size:15px} .ex-row .xs{display:block;margin-top:2px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scrollbar-width:none}
+.chips button{flex:none;border:1px solid var(--line);background:none;color:var(--muted);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.chips button.on{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}
+.exgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.excard{background:var(--s1);border:0;border-radius:18px;padding:8px 8px 12px;text-align:left;color:inherit;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:3px}
+.excard b{font-size:14px;margin-top:6px}
+.bodymap{display:block;width:100%;max-width:340px;margin:0 auto}
+.notes.steps li::marker{color:var(--lime);font-weight:800}
+.target{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0 8px}
+.target span{background:var(--s2);border-radius:12px;padding:8px 4px;text-align:center;font-size:11px;color:var(--muted)}
+.target b{display:block;font-size:15px;color:var(--ink)}
+.warm{font-size:13px;background:rgba(124,196,255,.1);color:var(--keep);border-radius:12px;padding:9px 12px;margin-bottom:8px}
+details.how{background:var(--s2);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+details.how summary{font-weight:650;font-size:14px;color:var(--lime)} details.how[open] summary{margin-bottom:8px}
+.card.ex-done{box-shadow:inset 0 0 0 2px var(--lime)}
+/* semana e calendário */
+.dayrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.dayrow:first-child{border-top:0}
+.dayrow .dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--s3);flex:none}
+.dayrow .dot svg{width:16px;height:16px}
+.dayrow.done .dot{background:var(--lime);color:var(--lime-ink)}
+.dayrow.missed .dot{background:rgba(255,107,107,.18);color:var(--bad)}
+.dayrow.cardio .dot{background:rgba(124,196,255,.18);color:var(--keep)}
+.dayrow.is-today .dot{box-shadow:0 0 0 2px var(--lime)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-h{text-align:center;font-size:11px;color:var(--muted);font-weight:700}
+.cal-c{position:relative;aspect-ratio:1;border-radius:12px;background:var(--s2);display:grid;place-items:center;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
+.cal-c.out{background:none;color:var(--faint);opacity:.45}
+.cal-c.done{background:var(--lime);color:var(--lime-ink)}
+.cal-c i{position:absolute;right:3px;top:1px} .cal-c i svg{width:10px;height:10px}
+.cal-c.missed{background:rgba(255,107,107,.15);color:var(--bad)}
+.cal-c.cardio{background:rgba(124,196,255,.15);color:var(--keep)}
+.cal-c.next,.cal-c.rest{color:var(--muted)}
+.cal-c.is-today{box-shadow:inset 0 0 0 2px var(--lime)}
+.legend{display:flex;gap:14px;justify-content:center;font-size:12px;color:var(--muted);margin-top:12px}
+.lgd{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.lgd.done{background:var(--lime)} .lgd.missed{background:var(--bad)} .lgd.cardio{background:var(--keep)}
+/* água */
+.water-main .big b{display:block;font-size:68px;font-weight:850;letter-spacing:-.05em;line-height:1}
+.water-main .big span{color:var(--muted);font-size:15px}
+.water-main .bottles{margin:16px 0 6px}
+.bottles.sm{justify-content:flex-start;margin:10px 0 0;gap:6px}
+.bottles.sm svg{width:18px;height:36px}
+.btn.xl{min-height:62px;font-size:18px;font-weight:800}
+.dotn{width:26px;height:26px;border-radius:50%;background:var(--lime-soft);color:var(--lime);display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}
+/* mercado e marmitas */
+.buy{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer;font-size:14px}
+.buy:first-child{border-top:0}
+.buy input{width:22px;height:22px;min-height:0;accent-color:var(--lime);flex:none;padding:0}
+.buy b{font-size:13px;text-align:right;max-width:52%}
+.buy.done span,.buy.done b{text-decoration:line-through;color:var(--muted)}
+h4.sub{margin:14px 0 4px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 
 .empty{text-align:center;padding:40px 14px;color:var(--muted)}
 details>summary{cursor:pointer;list-style:none}
@@ -226,7 +315,7 @@ details>summary::-webkit-details-marker{display:none}
 <body>
 <header>
   <div class="t"><h1 id="title">Hoje</h1><p id="subtitle"></p></div>
-  <button class="avatar" id="avatar" aria-label="Perfil">?</button>
+  <button class="avatar" id="avatar" aria-label="Meu perfil"></button>
 </header>
 <main id="view"></main>
 
@@ -242,13 +331,15 @@ details>summary::-webkit-details-marker{display:none}
 
 <nav class="tabs" aria-label="Seções">
   <button data-tab="hoje" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Hoje</button>
-  <button data-tab="treinos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Treinos</button>
+  <button data-tab="treino"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Treino</button>
   <button class="fab" data-tab="agua" aria-label="Água"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5s7.5 8 7.5 12.8a7.5 7.5 0 0 1-15 0C4.5 10.5 12 2.5 12 2.5z"/></svg></button>
   <button data-tab="dieta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 1-3 3.5-3 6.5V13h3v8"/></svg>Dieta</button>
-  <button data-tab="evolucao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M5 16l4-5 4 3 6-8"/></svg>Evolução</button>
+  <button data-tab="perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Perfil</button>
 </nav>
 
 <datalist id="exlib"></datalist>
+<script src="exercises.js"></script>
+<script src="nutri.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
