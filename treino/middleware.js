@@ -58,6 +58,8 @@ ${error ? '<div class="err">Senha incorreta. Tente de novo.</div>' : ''}
 }
 
 export default async function middleware(request) {
+  // Interruptor: com APP_OPEN=1 no projeto, o app abre sem senha (os perfis continuam com PIN).
+  if (process.env.APP_OPEN === '1') return;
   const password = process.env.APP_PASSWORD;
   if (!password) return new Response('APP_PASSWORD não configurada no projeto.', { status: 500 });
 

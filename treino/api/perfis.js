@@ -19,6 +19,7 @@ function safeEqual(a, b) {
   return d === 0;
 }
 async function authorized(request) {
+  if (process.env.APP_OPEN === '1') return true; // app aberto, sem senha
   const password = process.env.APP_PASSWORD;
   if (!password) return false;
   const raw = request.headers.get('cookie') || '';
