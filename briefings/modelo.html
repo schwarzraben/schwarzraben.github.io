@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Encomenda, briefings para portfólio</title>
+<meta name="claude:search" content="Biblioteca de briefings fictícios para designers gráficos montarem portfólio, com uma edição nova por semana. A pessoa filtra por área, abre o briefing completo de uma marca inventada, marca as entregas feitas e copia o texto. Visual branco e preto com blocos em tons pastel e balões de fala dos clientes.">
+<meta name="description" content="Briefings completos de marcas fictícias para designers montarem portfólio. Seis novos por semana.">
+<style>
+@font-face{font-family:Gabarito;src:url(data:font/woff2;base64,/*GABARITO*/) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:Onest;src:url(data:font/woff2;base64,/*ONEST*/) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light;--preto:#000;--texto:#2b2b33;--suave:#5d5d69;--linha:#dcdce3;--branco:#fff;--manteiga:#f6df8b;--ceu:#b9dcf2;--menta:#bfe8cf;--rosa:#f7c6cd;--lilas:#d5cbf6;--pessego:#fbcfa9}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:var(--branco);color:var(--texto);font:400 17px/1.6 Onest,system-ui,sans-serif}
+h1,h2,h3,p,ul,dl,dd,blockquote{margin:0;padding:0}
+h1,h2,h3,.logo{font-family:Gabarito,system-ui,sans-serif;color:var(--preto);line-height:1.04;letter-spacing:-.025em;font-weight:800;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid #3d5afe;outline-offset:3px}
+[hidden]{display:none!important}
+.larg{max-width:1200px;margin:0 auto;padding-inline:24px}
+.pular{position:absolute;left:-999px}.pular:focus{left:12px;top:12px;background:#fff;padding:8px 14px;z-index:9}
+.aviso{background:var(--preto);color:#fff;text-align:center;padding:10px 20px;font-size:15px}
+.topo{position:sticky;top:0;background:#fff;z-index:5}
+.topo .larg{display:flex;align-items:center;gap:28px;height:76px}
+.logo{font-size:27px;text-decoration:none;margin-right:auto}
+.topo nav{display:flex;gap:26px}
+.topo nav a{text-decoration:none;font-weight:500;font-size:16px}
+.topo nav a:hover{text-decoration:underline;text-underline-offset:5px}
+.topo .bt{white-space:nowrap}
+.bt{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 22px;border-radius:14px;border:2px solid var(--preto);background:var(--preto);color:#fff;font-weight:600;text-decoration:none}
+.bt:hover{background:#33333d}
+.bt.claro{background:transparent;color:var(--preto)}.bt.claro:hover{background:rgba(0,0,0,.07)}
+
+/* abertura */
+.abertura{padding-block:72px 84px;display:grid;grid-template-columns:1fr minmax(0,620px) 1fr;gap:24px;align-items:center}
+.centro{text-align:center}
+.centro h1{font-size:clamp(46px,7.2vw,92px)}
+.centro p{font-size:20px;max-width:31em;margin:26px auto 30px}
+.lado{display:grid;gap:34px}
+.balao{display:block;text-align:left;border:0;padding:16px 18px;border-radius:20px 20px 20px 4px;color:var(--preto);font-size:15px;line-height:1.42;transition:transform .2s}
+.balao b{display:block;font-family:Gabarito;font-size:16px;margin-bottom:4px}
+.balao:hover{transform:translateY(-4px)}
+.lado .balao:nth-child(2){margin-left:18px}
+.lado.dir .balao{border-radius:20px 20px 4px 20px}
+.lado.dir .balao:nth-child(2){margin:0 18px 0 -18px}
+
+/* lista */
+.lista{padding-block:20px 100px}
+.cab{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:end;justify-content:space-between;margin-bottom:26px}
+h2{font-size:clamp(34px,4.6vw,58px)}
+.cab p{color:var(--suave)}
+.filtros{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:34px}
+.filtros button{border:0;border-radius:999px;padding:11px 20px;font-family:Gabarito;font-weight:700;font-size:17px;color:var(--preto);background:#ededf1}
+.filtros button[aria-pressed=true]{background:var(--preto);color:#fff}
+.filtros input{flex:1 1 220px;border:2px solid var(--linha);border-radius:999px;padding:9px 20px;min-width:0}
+.semana{font-size:24px;margin:44px 0 18px}
+.semana:first-child{margin-top:0}
+.grade{display:grid;grid-template-columns:repeat(6,1fr);gap:18px}
+.item{grid-column:span 2;display:flex;flex-direction:column;text-decoration:none;color:var(--preto);border-radius:24px;padding:26px;min-height:330px}
+.grade.cheia .item:nth-child(6n+1),.grade.cheia .item:nth-child(6n+2){grid-column:span 3}
+.grade.cheia .item:nth-child(6n+3),.grade.cheia .item:nth-child(6n+4),.grade.cheia .item:nth-child(6n+5){grid-column:span 2}
+.grade.cheia .item:nth-child(6n+6){grid-column:span 6;min-height:220px}
+.item .tipo{font-weight:600;font-size:15px;display:flex;justify-content:space-between;gap:12px}
+.item h3{font-size:clamp(36px,3.8vw,54px);margin:auto 0 12px;padding-top:44px}
+.item p{font-size:16.5px;line-height:1.5;max-width:36em}
+.item .pe{margin-top:18px;font-size:15px;display:flex;flex-wrap:wrap;gap:4px 20px}
+.item:hover h3{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:7px}
+.vazio{padding:50px 0;font-size:19px}
+
+/* faixas */
+.ciclo{background:var(--preto);color:#fff;padding-block:110px}
+.ciclo h2{color:#fff;font-size:clamp(36px,5.8vw,76px);max-width:15em}
+.ciclo p{font-size:20px;max-width:34em;margin-top:28px;color:#dadae2}
+.como{padding-block:110px}
+.passos{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:48px;list-style:none;padding:0;counter-reset:p}
+.passos li{counter-increment:p;border-top:4px solid var(--preto);padding-top:18px}
+.passos li::before{content:counter(p);font:800 54px/1 Gabarito;color:var(--preto)}
+.passos h3{font-size:26px;margin:14px 0 10px}
+.duvidas{background:var(--lilas);padding-block:100px}
+.duvidas .larg{display:grid;grid-template-columns:1fr 1.5fr;gap:50px}
+details{border-bottom:2px solid rgba(0,0,0,.18);padding:20px 0}
+summary{font:700 21px/1.3 Gabarito;color:var(--preto);cursor:pointer}
+details p{margin-top:12px;max-width:62ch}
+footer{padding-block:50px;font-size:15px}
+footer .larg{display:flex;flex-wrap:wrap;gap:14px 50px;align-items:center}
+footer p{max-width:60ch}
+
+/* briefing */
+.capa{padding-block:34px 64px;color:var(--preto)}
+.volta{display:inline-block;font-weight:600;margin-bottom:46px}
+.capa h1{font-size:clamp(56px,11vw,150px);letter-spacing:-.04em;line-height:.92;overflow-wrap:anywhere}
+.capa .res{font-size:clamp(20px,2.2vw,27px);line-height:1.35;max-width:30em;margin-top:28px}
+.corpo{display:grid;grid-template-columns:300px minmax(0,1fr);gap:70px;padding-block:60px 100px}
+.ficha{position:sticky;top:104px;align-self:start}
+.ficha dl{display:grid;gap:14px;margin-bottom:26px}
+.ficha dt{font-size:14px;color:var(--suave)}
+.ficha dd{font-weight:600;color:var(--preto)}
+.ficha label{font-size:14px;color:var(--suave);display:block;margin-bottom:6px}
+.ficha select{width:100%;min-height:48px;border:2px solid var(--preto);border-radius:14px;padding:0 12px;background:#fff;margin-bottom:12px}
+.ficha .bt{width:100%;margin-bottom:10px}
+.txt section{margin-bottom:52px;max-width:68ch}
+.txt h2{font-size:32px;margin-bottom:16px}
+.txt ul{padding-left:1.2em;display:grid;gap:8px}
+.conversa{display:grid;gap:12px;justify-items:start}
+.conversa .balao{font-size:19px;line-height:1.45;max-width:32em;padding:18px 22px}
+.conversa .quem{font-size:15px;color:var(--suave)}
+.txt .checa{list-style:none;padding:0;gap:0}
+.checa label{display:flex;gap:14px;padding:13px 0;border-bottom:1px solid var(--linha);cursor:pointer}
+.checa input{width:22px;height:22px;margin:2px 0 0;accent-color:#000;flex:none}
+.checa input:checked+span{text-decoration:line-through;color:var(--suave)}
+.fecha{border-radius:24px;padding:30px;color:var(--preto)}
+.seguinte{border-top:4px solid var(--preto);padding-block:30px 70px}
+.seguinte a{font:800 clamp(30px,4vw,48px)/1.1 Gabarito;color:var(--preto)}
+
+@media(max-width:1080px){.abertura{grid-template-columns:1fr 1fr;padding-top:40px}.centro{grid-column:1/-1;grid-row:1}.lado{align-content:start}.lado.dir .balao:nth-child(2),.lado .balao:nth-child(2){margin:0}}
+@media(max-width:820px){
+ .topo nav{display:none}.topo .larg{height:66px}
+ .grade{grid-template-columns:1fr}.grade .item,.grade.cheia .item:nth-child(n){grid-column:auto;min-height:260px}
+ .passos,.duvidas .larg,.corpo{grid-template-columns:1fr}.corpo{gap:44px;padding-top:36px}
+ .ficha{position:static}.ficha dl{grid-template-columns:1fr 1fr}
+ .ciclo,.como,.duvidas{padding-block:72px}
+}
+@media(max-width:560px){.larg{padding-inline:18px}.abertura{grid-template-columns:1fr;gap:16px}.lado{gap:16px}.lado.dir{display:none}.capa h1{font-size:clamp(44px,14.5vw,90px);overflow-wrap:normal}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media print{.aviso,.topo,.volta,.ficha select,.ficha label,.ficha .bt,.seguinte,footer{display:none!important}.corpo{display:block;padding-top:20px}.ficha{position:static}.ficha dl{grid-template-columns:repeat(3,1fr)}.capa h1{font-size:60px}.txt section{margin-bottom:26px;break-inside:avoid}body{font-size:12pt}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<div class="aviso" id="aviso"></div>
+<header class="topo"><div class="larg">
+ <a class="logo" href="#inicio">Encomenda</a>
+ <nav aria-label="Principal"><a href="#briefings">Briefings</a><a href="#como">Como funciona</a><a href="#duvidas">Dúvidas</a></nav>
+ <a class="bt" href="#briefings">Escolher briefing</a>
+</div></header>
+<main id="conteudo" tabindex="-1">
+<div id="home">
+ <div class="larg abertura" id="inicio">
+  <div class="lado" id="esq"></div>
+  <div class="centro"><h1>Seu próximo cliente não existe</h1>
+  <p>O projeto que você faz para ele, sim. Receba briefings completos de marcas fictícias, com história, exigências e opinião, e monte um portfólio que mostra como você pensa.</p>
+  <a class="bt" href="#briefings">Escolher um briefing</a></div>
+  <div class="lado dir" id="dir"></div>
+ </div>
+ <section class="larg lista" id="briefings">
+  <div class="cab"><h2>Escolha seu cliente</h2><p id="conta" aria-live="polite"></p></div>
+  <div class="filtros" id="filtros"></div>
+  <div id="itens"></div>
+ </section>
+ <section class="ciclo"><div class="larg"><h2>Sem projeto não vem cliente. Sem cliente não vem projeto.</h2>
+  <p>Um bom briefing fictício quebra esse impasse. Ele traz público, orçamento apertado, cliente teimoso e limite técnico, que é o que separa um case de um exercício de logotipo.</p></div></section>
+ <section class="larg como" id="como"><h2>Do briefing ao case</h2>
+  <ol class="passos">
+   <li><h3>Leia o cliente</h3><p>Cada marca tem dono, cidade, passado e um problema concreto. Anote o que ele pede e o que ele não percebeu que precisa.</p></li>
+   <li><h3>Projete com limite</h3><p>Siga o prazo, as entregas e as restrições de produção. Marque cada item conforme termina.</p></li>
+   <li><h3>Monte o case</h3><p>Todo briefing termina com uma sugestão de como apresentar o projeto no portfólio, da primeira imagem à última.</p></li>
+  </ol></section>
+ <section class="duvidas" id="duvidas"><div class="larg"><h2>Dúvidas</h2><div>
+  <details open><summary>Posso publicar o projeto no meu portfólio?</summary><p>Pode. Identifique o trabalho como projeto conceitual para uma marca fictícia. Isso evita mal-entendido com recrutadores e não diminui o case.</p></details>
+  <details><summary>As marcas existem?</summary><p>Não. Nomes, pessoas e histórias são inventados, e cada nome passa por uma busca na internet antes de entrar. Essa busca não substitui uma pesquisa no INPI: se quiser usar um nome comercialmente, faça a consulta oficial.</p></details>
+  <details><summary>Quando entram novos briefings?</summary><p>Toda semana entra uma nova edição com seis briefings. As anteriores continuam disponíveis logo abaixo.</p></details>
+  <details><summary>Preciso entregar tudo o que está na lista?</summary><p>Não. Se estiver começando, escolha três entregas e faça bem. O nível indicado em cada briefing ajuda a medir o esforço.</p></details>
+  <details><summary>Onde fica salvo o meu andamento?</summary><p>No navegador que você está usando. Se trocar de aparelho ou limpar os dados do navegador, as marcações somem.</p></details>
+ </div></div></section>
+</div>
+<article id="leitura" hidden></article>
+</main>
+<footer><div class="larg"><a class="logo" href="#inicio">Encomenda</a><p>Todas as marcas, pessoas e situações são fictícias e foram criadas para estudo e portfólio.</p></div></footer>
+<script id="dados" type="application/json">/*DADOS*/</script>
+<script>
+const EDS=JSON.parse(document.getElementById('dados').textContent).edicoes.slice().sort((a,b)=>b.numero-a.numero);
+const TODOS=EDS.flatMap(e=>e.briefings.map(b=>({...b,edicao:e.numero})));
+const CORES=['manteiga','ceu','rosa','menta','pessego','lilas'];
+TODOS.forEach((b,i)=>b.cor=`var(--${CORES[i%6]})`);
+const $=s=>document.querySelector(s);
+const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const data=s=>new Date(s+'T12:00:00').toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'});
+const ST={'':'Ainda não comecei',quero:'Quero fazer',fazendo:'Fazendo',pronto:'Pronto'};
+const MEM={};
+const guarda={ler(k){try{return JSON.parse(localStorage.getItem('encomenda:'+k))||MEM[k]||{}}catch{return MEM[k]||{}}},gravar(k,v){MEM[k]=v;try{localStorage.setItem('encomenda:'+k,JSON.stringify(v))}catch{}}};
+let cat='Todos',busca='';
+$('#aviso').textContent=`Edição ${EDS[0].numero} no ar, com ${EDS[0].briefings.length} briefings novos. Publicada em ${data(EDS[0].publicada_em)}.`;
+const balao=b=>`<a class="balao" style="background:${b.cor};text-decoration:none" href="#${b.id}"><b>${E(b.cliente.nome)}, da ${E(b.marca)}</b>${E(b.cliente.fala)}</a>`;
+const novos=TODOS.filter(b=>b.edicao===EDS[0].numero);
+$('#esq').innerHTML=novos.slice(0,2).map(balao).join('');$('#dir').innerHTML=novos.slice(4,6).map(balao).join('');
+const cats=['Todos',...new Set(TODOS.map(b=>b.categoria))];
+$('#filtros').innerHTML=cats.map(c=>`<button type="button" aria-pressed="${c===cat}" data-c="${E(c)}">${E(c)}</button>`).join('')+'<input type="search" aria-label="Buscar por marca, setor ou cidade" placeholder="Buscar marca, setor ou cidade">';
+$('#filtros').onclick=e=>{const c=e.target.dataset.c;if(!c)return;cat=c;document.querySelectorAll('#filtros button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===c));lista()};
+$('#filtros input').oninput=e=>{busca=e.target.value;lista()};
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function lista(){
+ const ok=b=>(cat==='Todos'||b.categoria===cat)&&norm([b.marca,b.setor,b.local,b.resumo,b.categoria].join(' ')).includes(norm(busca.trim()));
+ const v=TODOS.filter(ok);
+ $('#conta').textContent=v.length===1?'1 briefing':v.length+' briefings';
+ $('#itens').innerHTML=v.length?EDS.map(e=>{const l=v.filter(b=>b.edicao===e.numero);if(!l.length)return'';
+  return `<h3 class="semana">Edição ${e.numero}, ${data(e.publicada_em)}</h3><div class="grade ${l.length%6?'':'cheia'}">`+l.map(b=>{const s=guarda.ler(b.id).status;return `<a class="item" style="background:${b.cor}" href="#${b.id}"><span class="tipo"><span>${E(b.categoria)}</span>${s?`<span>${ST[s]}</span>`:''}</span><h3>${E(b.marca)}</h3><p>${E(b.resumo)}</p><span class="pe"><span>${E(b.setor)}</span><span>${E(b.nivel)}</span><span>${b.prazo_dias} dias</span></span></a>`}).join('')+'</div>'}).join(''):'<p class="vazio">Nenhum briefing com esse filtro. Tente outra palavra ou volte para Todos.</p>';
+}
+const ul=a=>'<ul>'+a.map(x=>`<li>${E(x)}</li>`).join('')+'</ul>';
+const sec=(t,h)=>`<section><h2>${t}</h2>${h}</section>`;
+function texto(b){const l=a=>a.map(x=>'- '+x).join('\n');return [`${b.marca}\n${b.categoria}, ${b.setor}, ${b.local}\nNível: ${b.nivel}. Prazo: ${b.prazo_dias} dias`,b.resumo,`CLIENTE\n${b.cliente.nome}, ${b.cliente.papel}\n"${b.cliente.fala}"\n"${b.cliente.opiniao}"`,'SOBRE A MARCA\n'+b.sobre,'DESAFIO\n'+b.desafio,'OBJETIVOS\n'+l(b.objetivos),'PÚBLICO\n'+b.publico,'PERSONALIDADE\n'+l(b.personalidade),'DIREÇÃO CRIATIVA\n'+b.direcao,'O QUE EVITAR\n'+l(b.evitar),'ENTREGAS\n'+l(b.entregaveis),'RESTRIÇÕES\n'+b.restricoes,'NO PORTFÓLIO\n'+b.portfolio,'Marca fictícia criada para estudo e portfólio.'].join('\n\n')}
+function abre(b){
+ const g=guarda.ler(b.id),f=new Set(g.feitos||[]),p=TODOS[(TODOS.indexOf(b)+1)%TODOS.length];
+ $('#leitura').innerHTML=`<div class="capa" style="background:${b.cor}"><div class="larg"><a class="volta" href="#briefings">Todos os briefings</a><h1>${E(b.marca)}</h1><p class="res">${E(b.resumo)}</p></div></div>
+ <div class="larg corpo"><aside class="ficha"><dl>${[['Projeto',b.categoria],['Setor',b.setor],['Cidade',b.local],['Nível',b.nivel],['Prazo sugerido',b.prazo_dias+' dias'],['Edição',b.edicao]].map(([k,v])=>`<div><dt>${k}</dt><dd>${E(v)}</dd></div>`).join('')}</dl>
+ <label for="st">Seu andamento</label><select id="st">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===(g.status||'')?'selected':''}>${v}</option>`).join('')}</select>
+ <button class="bt" id="cop" type="button">Copiar briefing</button><button class="bt claro" id="imp" type="button">Imprimir ou salvar PDF</button></aside>
+ <div class="txt">${sec('O cliente',`<div class="conversa"><p class="quem">${E(b.cliente.nome)}, ${E(b.cliente.papel.toLowerCase())}</p><p class="balao" style="background:${b.cor}">${E(b.cliente.fala)}</p><p class="balao" style="background:${b.cor}">${E(b.cliente.opiniao)}</p></div>`)}
+ ${sec('Sobre a marca',`<p>${E(b.sobre)}</p>`)}${sec('Desafio',`<p>${E(b.desafio)}</p>`)}${sec('Objetivos',ul(b.objetivos))}${sec('Público',`<p>${E(b.publico)}</p>`)}${sec('Personalidade',ul(b.personalidade))}${sec('Direção criativa',`<p>${E(b.direcao)}</p>`)}${sec('O que evitar',ul(b.evitar))}
+ ${sec('Entregas','<ul class="checa">'+b.entregaveis.map((x,i)=>`<li><label><input type="checkbox" value="${i}" ${f.has(i)?'checked':''}><span>${E(x)}</span></label></li>`).join('')+'</ul>')}
+ ${sec('Restrições',`<p>${E(b.restricoes)}</p>`)}<section class="fecha" style="background:${b.cor}"><h2>No portfólio</h2><p>${E(b.portfolio)}</p></section></div></div>
+ ${p!==b?`<div class="larg"><div class="seguinte"><p>Próximo briefing</p><a href="#${p.id}">${E(p.marca)}</a></div></div>`:''}`;
+ const salva=()=>guarda.gravar(b.id,{status:$('#st').value,feitos:[...document.querySelectorAll('.checa input:checked')].map(x=>+x.value)});
+ $('#st').onchange=salva;$('.checa').onchange=salva;$('#imp').hidden=self!==top;$('#imp').onclick=()=>print();
+ $('#cop').onclick=async e=>{const bt=e.currentTarget;let ok=true;try{await navigator.clipboard.writeText(texto(b))}catch{const t=document.createElement('textarea');t.value=texto(b);document.body.append(t);t.select();ok=document.execCommand('copy');t.remove()}bt.textContent=ok?'Briefing copiado':'Não deu para copiar';setTimeout(()=>bt.textContent='Copiar briefing',2200)};
+}
+let naLeitura=false;
+function rota(){
+ const b=TODOS.find(x=>x.id===location.hash.slice(1));
+ $('#home').hidden=!!b;$('#leitura').hidden=!b;
+ document.title=b?`${b.marca}, briefing de ${b.categoria.toLowerCase()}`:'Encomenda, briefings para portfólio';
+ if(b){abre(b);scrollTo({top:0,behavior:'instant'});$('#conteudo').focus({preventScroll:true});naLeitura=true}
+ else{lista();if(naLeitura){naLeitura=false;const a=location.hash&&document.getElementById(location.hash.slice(1));a?a.scrollIntoView({behavior:'instant'}):scrollTo(0,0)}}
+}
+$('#conteudo').style.outline='none';
+addEventListener('hashchange',rota);rota();
+</script>
+</body>
+</html>

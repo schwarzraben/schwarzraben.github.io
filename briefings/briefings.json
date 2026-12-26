@@ -1,0 +1,279 @@
+{
+ "edicoes": [
+  {
+   "numero": 1,
+   "publicada_em": "2026-12-26",
+   "briefings": [
+    {
+     "id": "zabelim",
+     "marca": "Zabelim",
+     "categoria": "Identidade visual",
+     "setor": "Café especial",
+     "local": "Piatã, BA",
+     "nivel": "Intermediário",
+     "prazo_dias": 14,
+     "resumo": "Uma torrefação familiar da Chapada Diamantina quer parar de vender café sem nome e assinar o próprio grão.",
+     "sobre": "Os irmãos Davi e Jussara Novais cultivam café a 1.250 metros de altitude, em terra que era do avô. Por 22 anos a família vendeu a safra crua para torrefadores de fora. Em 2025 comprou um torrador de 5 kg e passou a vender direto para cafeterias de Salvador e Vitória da Conquista. O nome vem da zabelê, ave da caatinga que o avô imitava no assobio para chamar os netos na lavoura.",
+     "desafio": "O café já é bom o suficiente para cafeterias exigentes, mas chega em saco pardo com etiqueta impressa em casa. Quem prova gosta e não lembra de quem comprou. A identidade precisa dar rosto à família sem cair no visual rústico que toda marca de fazenda usa.",
+     "objetivos": [
+      "Ser reconhecida na prateleira de uma cafeteria a dois metros de distância",
+      "Diferenciar três perfis de torra sem criar três marcas",
+      "Funcionar em carimbo de uma cor, porque parte da produção é embalada à mão"
+     ],
+     "publico": "Donos de cafeteria e baristas de 25 a 45 anos, que compram por pontuação e origem. Em segundo lugar, quem mói café em casa e paga de R$ 45 a R$ 70 por 250 g.",
+     "personalidade": [
+      "Orgulhosa sem ser solene",
+      "Precisa",
+      "De poucas palavras"
+     ],
+     "direcao": "Explore o assobio: ritmo, intervalo, repetição, notação sonora. A ave pode aparecer, desde que não vire mascote. Observe a luz seca da serra de manhã cedo em vez da paleta marrom de café.",
+     "evitar": [
+      "Grãos, xícaras e vapor no símbolo",
+      "Textura de papel kraft como linguagem",
+      "Selo circular com data de fundação"
+     ],
+     "entregaveis": [
+      "Logotipo com versão principal, reduzida e de uma cor",
+      "Paleta e tipografia",
+      "Sistema para os três perfis de torra",
+      "Embalagem de 250 g",
+      "Carimbo e etiqueta de lote",
+      "Manual resumido de 12 páginas"
+     ],
+     "restricoes": "A etiqueta de lote precisa de campos em branco para altitude, variedade, data da torra e peso, preenchidos à caneta.",
+     "portfolio": "Abra o case com o carimbo sendo aplicado e só depois mostre o logotipo. Inclua uma prancha com o caminho do assobio até a forma final.",
+     "cliente": {
+      "nome": "Jussara Novais",
+      "papel": "Sócia e responsável pela torra",
+      "fala": "Meu avô chamava a gente no assobio. Queria que a marca tivesse isso, mas não sei como se desenha um assobio.",
+      "opiniao": "Se me mostrar uma xícara com fumacinha, eu vou ser educada, mas vou dizer não."
+     }
+    },
+    {
+     "id": "dona-quirela",
+     "marca": "Dona Quirela",
+     "categoria": "Embalagem",
+     "setor": "Alimentos",
+     "local": "Caruaru, PE",
+     "nivel": "Avançado",
+     "prazo_dias": 18,
+     "resumo": "Um moinho de milho crioulo precisa de uma linha de embalagens que dispute a gôndola com o flocão industrial.",
+     "sobre": "O moinho pertence a uma cooperativa de 31 famílias agricultoras do Agreste. Elas plantam milho crioulo, com sementes guardadas de uma safra para outra, e moem em pedra. Quirela é o milho quebrado, a parte que sobrava e ia para o prato de casa. A cooperativa adotou o nome como título de honra.",
+     "desafio": "A linha vai entrar em 40 supermercados regionais, ao lado de pacotes amarelos que custam metade do preço. A embalagem tem poucos segundos para explicar por que este milho custa mais, sem parecer produto de loja gourmet para quem come cuscuz todo dia.",
+     "objetivos": [
+      "Justificar o preço maior já na frente do pacote",
+      "Criar um sistema para quatro produtos: flocão, fubá, quirela e xerém",
+      "Dar crédito às famílias produtoras de forma concreta"
+     ],
+     "publico": "Quem faz cuscuz em casa ao menos três vezes por semana, de 30 a 60 anos, e compara preço na gôndola. O consumidor de feira orgânica é público secundário.",
+     "personalidade": [
+      "Direta",
+      "Bem-humorada",
+      "Dona da própria cozinha"
+     ],
+     "direcao": "Pense na diferença de grão: do pó do fubá ao pedaço grosso da quirela. A granulação pode ser o próprio sistema gráfico da linha. As sementes crioulas são roxas, vermelhas, brancas e rajadas, o que abre a paleta para muito além do amarelo.",
+     "evitar": [
+      "Senhora de avental ilustrada",
+      "Imitação de xilogravura de cordel",
+      "Bandeirinhas de São João"
+     ],
+     "entregaveis": [
+      "Logotipo da linha",
+      "Quatro embalagens de 500 g, frente e verso",
+      "Planificação com marcas de corte e solda",
+      "Caixa de transporte para 12 unidades",
+      "Simulação de gôndola ao lado de concorrentes fictícios"
+     ],
+     "restricoes": "Impressão flexográfica em até cinco cores. Reserve no verso espaço para tabela nutricional, lista de ingredientes, código de barras, validade e modo de preparo.",
+     "portfolio": "A simulação de gôndola é a imagem principal. Mostre também os quatro pacotes juntos, em sequência de granulação.",
+     "cliente": {
+      "nome": "Cícera Bezerra",
+      "papel": "Presidente da cooperativa",
+      "fala": "O povo pega o nosso pacote, olha o preço e devolve. Ninguém nunca explicou para eles o que tem ali dentro.",
+      "opiniao": "Não me bote uma velhinha de avental no pacote. Aqui tem agricultora de 26 anos."
+     }
+    },
+    {
+     "id": "orbita-miuda",
+     "marca": "Órbita Miúda",
+     "categoria": "Motion design",
+     "setor": "Conteúdo infantil",
+     "local": "São Carlos, SP",
+     "nivel": "Avançado",
+     "prazo_dias": 21,
+     "resumo": "Uma série de ciência para crianças pede abertura, vinhetas e um sistema de movimento para 26 episódios.",
+     "sobre": "A série nasceu no quintal da física Helena Prado, que gravava experiências com a filha de sete anos. Hoje tem uma equipe de quatro pessoas e episódios de seis minutos. Cada um parte de algo que cabe na mão, como uma bolha, um ímã ou uma semente, e chega a uma ideia enorme.",
+     "desafio": "Os episódios foram gravados em lugares e com câmeras diferentes, e parecem programas distintos. O motion precisa costurar tudo e explicar conceitos invisíveis, como gravidade e som, para quem ainda está aprendendo a ler.",
+     "objetivos": [
+      "Criar uma abertura reconhecível de olhos fechados e também sem som",
+      "Dar regras de movimento que outro animador consiga seguir",
+      "Explicar um conceito físico sem depender de texto"
+     ],
+     "publico": "Crianças de 6 a 10 anos, que assistem no tablet ou na TV da sala. Pais e professores decidem se elas continuam assistindo.",
+     "personalidade": [
+      "Curiosa",
+      "Um pouco desajeitada",
+      "Rigorosa com os fatos"
+     ],
+     "direcao": "Trabalhe a mudança de escala: o objeto pequeno vira planeta e volta para a mão. Defina o peso das coisas, porque o movimento também ensina física. Formas simples e recortadas favorecem uma produção de poucas pessoas.",
+     "evitar": [
+      "Cientista maluco de jaleco",
+      "Fundo de galáxia roxa",
+      "Cortes frenéticos e flashes"
+     ],
+     "entregaveis": [
+      "Abertura de 12 segundos",
+      "Versão curta de 4 segundos",
+      "Transição, tarja de nome e cartela final",
+      "Explicação animada de 20 segundos sobre um conceito à escolha",
+      "Storyboard e quadros de estilo",
+      "Guia de movimento com curvas, durações e exemplos"
+     ],
+     "restricoes": "Entrega em 1920 × 1080 e 1080 × 1920, a 24 quadros por segundo. Nenhum trecho pode piscar mais de três vezes por segundo.",
+     "portfolio": "Coloque a abertura no topo, em repetição. Abaixo, mostre storyboard e quadro final lado a lado, e feche com o guia de movimento.",
+     "cliente": {
+      "nome": "Helena Prado",
+      "papel": "Física e criadora da série",
+      "fala": "Minha filha sabe quando uma bola animada cai errado. Se a gravidade estiver errada na abertura, eu recebo carta.",
+      "opiniao": "Prefiro uma ideia simples bem animada a dez efeitos. Somos quatro pessoas para produzir 26 episódios."
+     }
+    },
+    {
+     "id": "vagalumeira",
+     "marca": "Vagalumeira",
+     "categoria": "Identidade de evento",
+     "setor": "Cinema",
+     "local": "Pirenópolis, GO",
+     "nivel": "Intermediário",
+     "prazo_dias": 16,
+     "resumo": "Um festival de curtas ao ar livre, com projeção movida a energia solar, estreia sua terceira edição e a primeira com identidade própria.",
+     "sobre": "Durante quatro noites de julho, a mostra exibe curtas brasileiros em um pasto a três quilômetros do centro. A energia usada na projeção é captada durante o dia. Não há iluminação no terreno: o público chega com lanterna de luz baixa, e isso virou parte do ritual.",
+     "desafio": "As duas primeiras edições usaram cartazes feitos por amigos, sem relação entre si. Agora há patrocínio público e expectativa de 1.800 pessoas. A identidade precisa funcionar em um cartaz de rua ao meio-dia e em uma placa lida no escuro.",
+     "objetivos": [
+      "Criar um sistema que mude a cada ano sem perder o reconhecimento",
+      "Orientar o público à noite com pouca luz",
+      "Dar destaque aos filmes, e não só ao evento"
+     ],
+     "publico": "Moradores da cidade, estudantes de cinema de Goiânia e Brasília e turistas de 20 a 50 anos que viajam por programação cultural.",
+     "personalidade": [
+      "Silenciosa",
+      "Hospitaleira",
+      "Noturna"
+     ],
+     "direcao": "Vagalume é sinal intermitente: acende, apaga, responde. Use presença e ausência como regra de composição. Considere tinta fosforescente ou material refletivo como parte do conceito.",
+     "evitar": [
+      "Claquete, rolo de filme e pipoca",
+      "Inseto literal como logotipo",
+      "Fundo preto com brilho neon"
+     ],
+     "entregaveis": [
+      "Logotipo adaptável",
+      "Cartaz principal e três cartazes de sessão",
+      "Programação impressa dobrável",
+      "Sinalização noturna com seis placas",
+      "Pulseira e credencial",
+      "Vinheta de 8 segundos antes dos filmes"
+     ],
+     "restricoes": "Reserve uma faixa para até seis marcas de apoiadores. O cartaz deve ser legível em preto e branco, porque parte da tiragem é fotocopiada.",
+     "portfolio": "Mostre a mesma peça de dia e à noite. Uma sequência das placas ao longo do caminho conta a história melhor que mockups soltos.",
+     "cliente": {
+      "nome": "Tomás Arantes",
+      "papel": "Diretor do festival",
+      "fala": "Quando a última lanterna apaga e o filme começa, todo mundo fica quieto. É isso que eu quero no cartaz.",
+      "opiniao": "O patrocinador pediu a marca grande. Eu preciso de você para me ajudar a dizer que ela cabe pequena."
+     }
+    },
+    {
+     "id": "cordoalha",
+     "marca": "Cordoalha",
+     "categoria": "Campanha e social media",
+     "setor": "Esporte",
+     "local": "Belo Horizonte, MG",
+     "nivel": "Iniciante",
+     "prazo_dias": 10,
+     "resumo": "Um ginásio de escalada em um antigo galpão de cabos de aço quer convencer quem nunca subiu uma parede.",
+     "sobre": "O ginásio ocupa um galpão no bairro Horto onde se fabricavam cordoalhas, os cabos de aço trançados usados em pontes. As sócias Renata Quintão e Bia Sacramento mantiveram a ponte rolante no teto e abriram em 2024 com 60 vias. Os escaladores experientes já frequentam. Os iniciantes passam na porta e não entram.",
+     "desafio": "Em pesquisa com visitantes, a frase mais repetida foi que primeiro é preciso entrar em forma. A campanha precisa derrubar essa ideia e levar 300 pessoas à primeira aula em seis semanas.",
+     "objetivos": [
+      "Mostrar que a primeira aula é para quem não tem preparo",
+      "Gerar inscrições na aula experimental de R$ 35",
+      "Criar um formato que a equipe consiga repetir sozinha"
+     ],
+     "publico": "Pessoas de 22 a 40 anos que moram ou trabalham na região leste da cidade, abandonaram a academia tradicional e procuram uma atividade para fazer com amigos.",
+     "personalidade": [
+      "Encorajadora",
+      "Franca",
+      "Sem pose de atleta"
+     ],
+     "direcao": "Trate o medo e a falta de jeito com humor: mão suando, pé que escorrega, magnésio no rosto. A trama do cabo de aço pode organizar o layout, já que muitos fios juntos sustentam o peso.",
+     "evitar": [
+      "Corpos perfeitos sem camisa",
+      "Frases de superação",
+      "Fotos de montanha que não têm relação com o ginásio"
+     ],
+     "entregaveis": [
+      "Conceito e frase da campanha",
+      "Seis posts de feed 1080 × 1350",
+      "Um carrossel de sete telas sobre a primeira aula",
+      "Quatro stories com chamada para inscrição",
+      "Um cartaz A3 para comércios vizinhos",
+      "Modelo editável para a equipe"
+     ],
+     "restricoes": "Preço, endereço e idade mínima de 12 anos precisam aparecer nas peças de inscrição. Texto com contraste suficiente para leitura no celular sob sol.",
+     "portfolio": "Apresente a frase da pesquisa, a resposta da campanha e só então as peças. Mostre o feed completo montado.",
+     "cliente": {
+      "nome": "Renata Quintão",
+      "papel": "Sócia do ginásio",
+      "fala": "As pessoas param na porta, olham a parede e dizem que voltam quando emagrecerem. Elas não voltam.",
+      "opiniao": "Nada de herói sem camisa. Quero a cara de quem está com medo e rindo ao mesmo tempo."
+     }
+    },
+    {
+     "id": "fiandario",
+     "marca": "Fiandário",
+     "categoria": "Design editorial",
+     "setor": "Têxtil e decoração",
+     "local": "Resende Costa, MG",
+     "nivel": "Intermediário",
+     "prazo_dias": 15,
+     "resumo": "Uma tecelagem de tear manual quer um catálogo que arquitetos guardem na estante em vez de jogar fora.",
+     "sobre": "A oficina reúne nove tecelãs e produz mantas, tapetes e tecidos por metro com sobras de algodão da indústria. Cada peça sai com um número e o nome de quem teceu. A fundadora, Lourdes Assunção, anota os padrões em cadernos quadriculados desde 1987, e o nome da oficina junta fiar e diário.",
+     "desafio": "Arquitetos pedem amostras por mensagem e recebem fotos tremidas. O catálogo precisa servir como ferramenta de especificação, com medidas e códigos, e ao mesmo tempo mostrar que cada peça tem autoria.",
+     "objetivos": [
+      "Permitir que um arquiteto especifique uma peça sem ligar para a oficina",
+      "Organizar 36 padrões de forma fácil de consultar",
+      "Valorizar as tecelãs como autoras"
+     ],
+     "publico": "Arquitetos e designers de interiores de 28 a 55 anos, em escritórios de pequeno e médio porte, e donos de pousadas.",
+     "personalidade": [
+      "Metódica",
+      "Calorosa",
+      "Paciente"
+     ],
+     "direcao": "Os cadernos quadriculados são a melhor pista: a malha do tear pode ser a malha da página. Pense em urdume e trama como duas leituras do mesmo livro, uma técnica e outra pessoal.",
+     "evitar": [
+      "Fonte que imita costura",
+      "Fotos de mãos enrugadas como clichê de artesanato",
+      "Excesso de branco que esconda a informação técnica"
+     ],
+     "entregaveis": [
+      "Catálogo de 48 páginas com capa",
+      "Grade e estilos de parágrafo documentados",
+      "Ficha técnica padrão para os 36 padrões",
+      "Índice por cor, medida e tecelã",
+      "Cartela com espaço para amostras reais",
+      "Versão em PDF navegável"
+     ],
+     "restricoes": "Formato fechado de 170 × 240 mm, miolo em quatro cores e capa em uma cor sobre papel colorido. O número de páginas deve ser múltiplo de 16.",
+     "portfolio": "Fotografe ou simule o livro aberto em seis duplas. Inclua uma imagem da grade sobreposta à trama do tecido.",
+     "cliente": {
+      "nome": "Lourdes Assunção",
+      "papel": "Fundadora e tecelã",
+      "fala": "Eu tenho 36 padrões anotados em caderno. O arquiteto me pede foto pelo celular e eu mando torta.",
+      "opiniao": "O nome de quem teceu vai em todas as peças. Isso não é negociável."
+     }
+    }
+   ]
+  }
+ ]
+}
