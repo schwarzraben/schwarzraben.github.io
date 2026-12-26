@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Encomenda, briefings para portfólio</title>
-<meta name="claude:search" content="Biblioteca de briefings fictícios para designers gráficos montarem portfólio, com uma edição nova por semana. A pessoa filtra por área, abre o briefing completo de uma marca inventada, marca as entregas feitas e copia o texto. Visual branco e preto com blocos em tons pastel e balões de fala dos clientes.">
-<meta name="description" content="Briefings completos de marcas fictícias para designers montarem portfólio. Seis novos por semana.">
+<meta name="claude:search" content="Biblioteca de briefings fictícios de identidade visual para designers gráficos montarem portfólio, com uma edição nova por semana. A pessoa filtra por setor, abre o briefing completo de uma marca inventada, marca as entregas feitas e copia o texto. Visual branco e preto com blocos em tons pastel e balões de fala dos clientes.">
+<meta name="description" content="Briefings completos de identidade visual para designers montarem portfólio. Seis novos por semana.">
 <style>
 @font-face{font-family:Gabarito;src:url(data:font/woff2;base64,/*GABARITO*/) format("woff2");font-weight:400 900;font-display:swap}
 @font-face{font-family:Onest;src:url(data:font/woff2;base64,/*ONEST*/) format("woff2");font-weight:100 900;font-display:swap}
@@ -141,7 +141,7 @@ footer p{max-width:60ch}
  <div class="larg abertura" id="inicio">
   <div class="lado" id="esq"></div>
   <div class="centro"><h1>Seu próximo cliente não existe</h1>
-  <p>O projeto que você faz para ele, sim. Receba briefings completos de marcas fictícias, com história, exigências e opinião, e monte um portfólio que mostra como você pensa.</p>
+  <p>O projeto que você faz para ele, sim. Receba briefings completos de identidade visual para marcas fictícias, com história, exigências e opinião, e monte um portfólio que mostra como você pensa.</p>
   <a class="bt" href="#briefings">Escolher um briefing</a></div>
   <div class="lado dir" id="dir"></div>
  </div>
@@ -151,7 +151,7 @@ footer p{max-width:60ch}
   <div id="itens"></div>
  </section>
  <section class="ciclo"><div class="larg"><h2>Sem projeto não vem cliente. Sem cliente não vem projeto.</h2>
-  <p>Um bom briefing fictício quebra esse impasse. Ele traz público, orçamento apertado, cliente teimoso e limite técnico, que é o que separa um case de um exercício de logotipo.</p></div></section>
+  <p>Um bom briefing fictício quebra esse impasse. Ele traz público, preço, cliente teimoso e limite técnico, que é o que separa um case de um exercício de logotipo.</p></div></section>
  <section class="larg como" id="como"><h2>Do briefing ao case</h2>
   <ol class="passos">
    <li><h3>Leia o cliente</h3><p>Cada marca tem dono, cidade, passado e um problema concreto. Anote o que ele pede e o que ele não percebeu que precisa.</p></li>
@@ -161,7 +161,7 @@ footer p{max-width:60ch}
  <section class="duvidas" id="duvidas"><div class="larg"><h2>Dúvidas</h2><div>
   <details open><summary>Posso publicar o projeto no meu portfólio?</summary><p>Pode. Identifique o trabalho como projeto conceitual para uma marca fictícia. Isso evita mal-entendido com recrutadores e não diminui o case.</p></details>
   <details><summary>As marcas existem?</summary><p>Não. Nomes, pessoas e histórias são inventados, e cada nome passa por uma busca na internet antes de entrar. Essa busca não substitui uma pesquisa no INPI: se quiser usar um nome comercialmente, faça a consulta oficial.</p></details>
-  <details><summary>Quando entram novos briefings?</summary><p>Toda semana entra uma nova edição com seis briefings. As anteriores continuam disponíveis logo abaixo.</p></details>
+  <details><summary>Quando entram novos briefings?</summary><p>Toda semana entra uma nova edição com seis briefings de identidade visual. As anteriores continuam disponíveis logo abaixo.</p></details>
   <details><summary>Preciso entregar tudo o que está na lista?</summary><p>Não. Se estiver começando, escolha três entregas e faça bem. O nível indicado em cada briefing ajuda a medir o esforço.</p></details>
   <details><summary>Onde fica salvo o meu andamento?</summary><p>No navegador que você está usando. Se trocar de aparelho ou limpar os dados do navegador, as marcações somem.</p></details>
  </div></div></section>
@@ -183,20 +183,20 @@ const MEM={};
 const guarda={ler(k){try{return JSON.parse(localStorage.getItem('encomenda:'+k))||MEM[k]||{}}catch{return MEM[k]||{}}},gravar(k,v){MEM[k]=v;try{localStorage.setItem('encomenda:'+k,JSON.stringify(v))}catch{}}};
 let cat='Todos',busca='';
 $('#aviso').textContent=`Edição ${EDS[0].numero} no ar, com ${EDS[0].briefings.length} briefings novos. Publicada em ${data(EDS[0].publicada_em)}.`;
-const balao=b=>`<a class="balao" style="background:${b.cor};text-decoration:none" href="#${b.id}"><b>${E(b.cliente.nome)}, da ${E(b.marca)}</b>${E(b.cliente.fala)}</a>`;
+const balao=b=>`<a class="balao" style="background:${b.cor};text-decoration:none" href="#${b.id}"><b>${E(b.cliente.nome)}, ${E(b.marca)}</b>${E(b.cliente.fala)}</a>`;
 const novos=TODOS.filter(b=>b.edicao===EDS[0].numero);
 $('#esq').innerHTML=novos.slice(0,2).map(balao).join('');$('#dir').innerHTML=novos.slice(4,6).map(balao).join('');
-const cats=['Todos',...new Set(TODOS.map(b=>b.categoria))];
+const cats=['Todos',...new Set(TODOS.map(b=>b.setor))];
 $('#filtros').innerHTML=cats.map(c=>`<button type="button" aria-pressed="${c===cat}" data-c="${E(c)}">${E(c)}</button>`).join('')+'<input type="search" aria-label="Buscar por marca, setor ou cidade" placeholder="Buscar marca, setor ou cidade">';
 $('#filtros').onclick=e=>{const c=e.target.dataset.c;if(!c)return;cat=c;document.querySelectorAll('#filtros button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===c));lista()};
 $('#filtros input').oninput=e=>{busca=e.target.value;lista()};
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function lista(){
- const ok=b=>(cat==='Todos'||b.categoria===cat)&&norm([b.marca,b.setor,b.local,b.resumo,b.categoria].join(' ')).includes(norm(busca.trim()));
+ const ok=b=>(cat==='Todos'||b.setor===cat)&&norm([b.marca,b.setor,b.local,b.resumo,b.categoria].join(' ')).includes(norm(busca.trim()));
  const v=TODOS.filter(ok);
  $('#conta').textContent=v.length===1?'1 briefing':v.length+' briefings';
  $('#itens').innerHTML=v.length?EDS.map(e=>{const l=v.filter(b=>b.edicao===e.numero);if(!l.length)return'';
-  return `<h3 class="semana">Edição ${e.numero}, ${data(e.publicada_em)}</h3><div class="grade ${l.length%6?'':'cheia'}">`+l.map(b=>{const s=guarda.ler(b.id).status;return `<a class="item" style="background:${b.cor}" href="#${b.id}"><span class="tipo"><span>${E(b.categoria)}</span>${s?`<span>${ST[s]}</span>`:''}</span><h3>${E(b.marca)}</h3><p>${E(b.resumo)}</p><span class="pe"><span>${E(b.setor)}</span><span>${E(b.nivel)}</span><span>${b.prazo_dias} dias</span></span></a>`}).join('')+'</div>'}).join(''):'<p class="vazio">Nenhum briefing com esse filtro. Tente outra palavra ou volte para Todos.</p>';
+  return `<h3 class="semana">Edição ${e.numero}, ${data(e.publicada_em)}</h3><div class="grade ${l.length%6?'':'cheia'}">`+l.map(b=>{const s=guarda.ler(b.id).status;return `<a class="item" style="background:${b.cor}" href="#${b.id}"><span class="tipo"><span>${E(b.setor)}</span>${s?`<span>${ST[s]}</span>`:''}</span><h3>${E(b.marca)}</h3><p>${E(b.resumo)}</p><span class="pe"><span>${E(b.local)}</span><span>${E(b.nivel)}</span><span>${b.prazo_dias} dias</span></span></a>`}).join('')+'</div>'}).join(''):'<p class="vazio">Nenhum briefing com esse filtro. Tente outra palavra ou volte para Todos.</p>';
 }
 const ul=a=>'<ul>'+a.map(x=>`<li>${E(x)}</li>`).join('')+'</ul>';
 const sec=(t,h)=>`<section><h2>${t}</h2>${h}</section>`;

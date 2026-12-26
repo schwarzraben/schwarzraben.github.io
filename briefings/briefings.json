@@ -5,273 +5,280 @@
    "publicada_em": "2026-12-26",
    "briefings": [
     {
-     "id": "zabelim",
-     "marca": "Zabelim",
-     "categoria": "Identidade visual",
-     "setor": "Café especial",
-     "local": "Piatã, BA",
+     "id": "miopia",
+     "marca": "Miopia",
+     "setor": "Ótica e óculos autorais",
+     "local": "Porto Alegre, RS",
      "nivel": "Intermediário",
      "prazo_dias": 14,
-     "resumo": "Uma torrefação familiar da Chapada Diamantina quer parar de vender café sem nome e assinar o próprio grão.",
-     "sobre": "Os irmãos Davi e Jussara Novais cultivam café a 1.250 metros de altitude, em terra que era do avô. Por 22 anos a família vendeu a safra crua para torrefadores de fora. Em 2025 comprou um torrador de 5 kg e passou a vender direto para cafeterias de Salvador e Vitória da Conquista. O nome vem da zabelê, ave da caatinga que o avô imitava no assobio para chamar os netos na lavoura.",
-     "desafio": "O café já é bom o suficiente para cafeterias exigentes, mas chega em saco pardo com etiqueta impressa em casa. Quem prova gosta e não lembra de quem comprou. A identidade precisa dar rosto à família sem cair no visual rústico que toda marca de fazenda usa.",
+     "resumo": "Uma marca de armações feitas em pequenos lotes quer falar com quem usa óculos desde criança e nunca se viu nas propagandas de ótica.",
+     "cliente": {
+      "nome": "Caio Fontoura",
+      "papel": "Fundador",
+      "fala": "Eu uso óculos desde os seis anos. Toda propaganda de ótica mostra alguém que claramente enxerga bem.",
+      "opiniao": "Pode brincar com o desfoque, mas a marca tem que ser lida por quem tirou os óculos."
+     },
+     "sobre": "Caio Fontoura passou nove anos no balcão da ótica do pai antes de desenhar a primeira armação, em 2023. Hoje a Miopia vende 14 modelos de acetato, cortados em lotes de 80 peças por uma fábrica da Serra Gaúcha. Há uma loja de 38 m² no bairro Bom Fim e venda pela internet. O nome veio de uma piada interna: era o que mais se ouvia no balcão.",
+     "desafio": "A Miopia usa uma fonte pronta e um par de óculos como símbolo, igual a qualquer ótica. As armações custam de R$ 590 a R$ 780 e competem com marcas conhecidas de shopping. A identidade precisa transformar um diagnóstico em motivo de orgulho e sustentar esse preço.",
      "objetivos": [
-      "Ser reconhecida na prateleira de uma cafeteria a dois metros de distância",
-      "Diferenciar três perfis de torra sem criar três marcas",
-      "Funcionar em carimbo de uma cor, porque parte da produção é embalada à mão"
+      "Ser lembrada sem usar um par de óculos no símbolo",
+      "Funcionar gravada a laser na haste, com 4 mm de altura",
+      "Unir loja, embalagem e site na mesma linguagem"
      ],
-     "publico": "Donos de cafeteria e baristas de 25 a 45 anos, que compram por pontuação e origem. Em segundo lugar, quem mói café em casa e paga de R$ 45 a R$ 70 por 250 g.",
+     "publico": "Pessoas de 24 a 42 anos que usam óculos todos os dias, trabalham com criação, educação ou tecnologia e trocam de armação a cada dois anos.",
      "personalidade": [
-      "Orgulhosa sem ser solene",
-      "Precisa",
-      "De poucas palavras"
+      "Irônica",
+      "Atenta ao detalhe",
+      "Próxima"
      ],
-     "direcao": "Explore o assobio: ritmo, intervalo, repetição, notação sonora. A ave pode aparecer, desde que não vire mascote. Observe a luz seca da serra de manhã cedo em vez da paleta marrom de café.",
+     "direcao": "Trabalhe foco, distância e escala. O que muda quando a marca é vista de longe, de perto ou sem lente? A tabela de letras do consultório é uma referência óbvia: se for usar, leve para um lugar inesperado.",
      "evitar": [
-      "Grãos, xícaras e vapor no símbolo",
-      "Textura de papel kraft como linguagem",
-      "Selo circular com data de fundação"
+      "Óculos ou olho literal como símbolo",
+      "Efeito de desfoque que prejudica a leitura",
+      "Visual de clínica, com azul e branco"
      ],
      "entregaveis": [
-      "Logotipo com versão principal, reduzida e de uma cor",
+      "Logotipo e versão reduzida para a haste",
       "Paleta e tipografia",
-      "Sistema para os três perfis de torra",
-      "Embalagem de 250 g",
-      "Carimbo e etiqueta de lote",
-      "Manual resumido de 12 páginas"
+      "Estojo, flanela e caixa de envio",
+      "Fachada e etiqueta de vitrine",
+      "Cartão de garantia com espaço para o grau",
+      "Três peças de lançamento para redes sociais",
+      "Manual de 16 páginas"
      ],
-     "restricoes": "A etiqueta de lote precisa de campos em branco para altitude, variedade, data da torra e peso, preenchidos à caneta.",
-     "portfolio": "Abra o case com o carimbo sendo aplicado e só depois mostre o logotipo. Inclua uma prancha com o caminho do assobio até a forma final.",
-     "cliente": {
-      "nome": "Jussara Novais",
-      "papel": "Sócia e responsável pela torra",
-      "fala": "Meu avô chamava a gente no assobio. Queria que a marca tivesse isso, mas não sei como se desenha um assobio.",
-      "opiniao": "Se me mostrar uma xícara com fumacinha, eu vou ser educada, mas vou dizer não."
-     }
+     "restricoes": "A versão reduzida será gravada a laser em acetato, sem cor e sem traço menor que 0,3 mm. Textos essenciais da embalagem devem ter corpo mínimo de 10 pontos.",
+     "portfolio": "Comece com a marca vista em três distâncias. Mostre a gravação na haste em detalhe, porque é o teste mais difícil do projeto.",
+     "categoria": "Identidade visual"
     },
     {
-     "id": "dona-quirela",
-     "marca": "Dona Quirela",
-     "categoria": "Embalagem",
-     "setor": "Alimentos",
-     "local": "Caruaru, PE",
+     "id": "pele-mansa",
+     "marca": "Pele Mansa",
+     "setor": "Cosméticos",
+     "local": "Recife, PE",
      "nivel": "Avançado",
      "prazo_dias": 18,
-     "resumo": "Um moinho de milho crioulo precisa de uma linha de embalagens que dispute a gôndola com o flocão industrial.",
-     "sobre": "O moinho pertence a uma cooperativa de 31 famílias agricultoras do Agreste. Elas plantam milho crioulo, com sementes guardadas de uma safra para outra, e moem em pedra. Quirela é o milho quebrado, a parte que sobrava e ia para o prato de casa. A cooperativa adotou o nome como título de honra.",
-     "desafio": "A linha vai entrar em 40 supermercados regionais, ao lado de pacotes amarelos que custam metade do preço. A embalagem tem poucos segundos para explicar por que este milho custa mais, sem parecer produto de loja gourmet para quem come cuscuz todo dia.",
+     "resumo": "Uma linha de cuidados para pele sensível precisa parecer segura sem ter cara de remédio.",
+     "cliente": {
+      "nome": "Marília Cavalcanti",
+      "papel": "Farmacêutica e fundadora",
+      "fala": "Minha pele ardia com tudo. Eu passei anos comprando produto que prometia calma e queimava em dois minutos.",
+      "opiniao": "Não quero folhinha no rótulo. Nossa fórmula foi feita em laboratório e eu tenho orgulho disso."
+     },
+     "sobre": "Marília Cavalcanti é farmacêutica e convive com rosácea desde os 19 anos. Trabalhou em uma farmácia de manipulação no Recife até lançar a própria linha, com quatro produtos: gel de limpeza, hidratante, protetor solar e bálsamo. As fórmulas têm no máximo 12 ingredientes e nenhuma fragrância. Pele mansa é como a avó dela chamava a pele que não reclama.",
+     "desafio": "As marcas para pele sensível se dividem entre o visual hospitalar e o natural cheio de folhas. A Pele Mansa não é nenhum dos dois. Precisa conquistar quem já se decepcionou muito e lê o rótulo inteiro antes de comprar.",
      "objetivos": [
-      "Justificar o preço maior já na frente do pacote",
-      "Criar um sistema para quatro produtos: flocão, fubá, quirela e xerém",
-      "Dar crédito às famílias produtoras de forma concreta"
+      "Passar confiança técnica com linguagem acolhedora",
+      "Organizar a informação do rótulo para quem procura ingredientes",
+      "Permitir que a linha cresça de quatro para doze produtos"
      ],
-     "publico": "Quem faz cuscuz em casa ao menos três vezes por semana, de 30 a 60 anos, e compara preço na gôndola. O consumidor de feira orgânica é público secundário.",
+     "publico": "Mulheres e homens de 25 a 50 anos com rosácea, dermatite ou pele reativa, que pesquisam fórmulas e seguem dermatologistas. Preço médio de R$ 72 por produto.",
      "personalidade": [
-      "Direta",
-      "Bem-humorada",
-      "Dona da própria cozinha"
+      "Calma",
+      "Transparente",
+      "Firme"
      ],
-     "direcao": "Pense na diferença de grão: do pó do fubá ao pedaço grosso da quirela. A granulação pode ser o próprio sistema gráfico da linha. As sementes crioulas são roxas, vermelhas, brancas e rajadas, o que abre a paleta para muito além do amarelo.",
+     "direcao": "Investigue temperatura e toque: o alívio, o que esfria, o que assenta. Trate a lista de ingredientes como protagonista do layout. Procure uma paleta que não dependa do verde nem do rosa claro.",
      "evitar": [
-      "Senhora de avental ilustrada",
-      "Imitação de xilogravura de cordel",
-      "Bandeirinhas de São João"
+      "Folhas, gotas e flores",
+      "Rosto feminino em linha contínua",
+      "Promessas de cura ou termos médicos sem base"
      ],
      "entregaveis": [
-      "Logotipo da linha",
-      "Quatro embalagens de 500 g, frente e verso",
-      "Planificação com marcas de corte e solda",
-      "Caixa de transporte para 12 unidades",
-      "Simulação de gôndola ao lado de concorrentes fictícios"
+      "Logotipo e símbolo para tampa",
+      "Paleta e tipografia",
+      "Sistema de rótulos para os quatro produtos",
+      "Caixa com verso informativo",
+      "Guia de como nomear e colorir novos produtos",
+      "Cartão de rotina de uso",
+      "Manual de 20 páginas"
      ],
-     "restricoes": "Impressão flexográfica em até cinco cores. Reserve no verso espaço para tabela nutricional, lista de ingredientes, código de barras, validade e modo de preparo.",
-     "portfolio": "A simulação de gôndola é a imagem principal. Mostre também os quatro pacotes juntos, em sequência de granulação.",
-     "cliente": {
-      "nome": "Cícera Bezerra",
-      "papel": "Presidente da cooperativa",
-      "fala": "O povo pega o nosso pacote, olha o preço e devolve. Ninguém nunca explicou para eles o que tem ali dentro.",
-      "opiniao": "Não me bote uma velhinha de avental no pacote. Aqui tem agricultora de 26 anos."
-     }
+     "restricoes": "O menor rótulo mede 45 × 70 mm e precisa acomodar nome, função, volume, lote, validade e lista de ingredientes. O contraste do texto deve ser de pelo menos 4,5 para 1.",
+     "portfolio": "Mostre o rótulo aberto em tamanho grande, com notas sobre a hierarquia. Prove que o sistema cresce simulando dois produtos futuros.",
+     "categoria": "Identidade visual"
     },
     {
-     "id": "orbita-miuda",
-     "marca": "Órbita Miúda",
-     "categoria": "Motion design",
-     "setor": "Conteúdo infantil",
-     "local": "São Carlos, SP",
-     "nivel": "Avançado",
-     "prazo_dias": 21,
-     "resumo": "Uma série de ciência para crianças pede abertura, vinhetas e um sistema de movimento para 26 episódios.",
-     "sobre": "A série nasceu no quintal da física Helena Prado, que gravava experiências com a filha de sete anos. Hoje tem uma equipe de quatro pessoas e episódios de seis minutos. Cada um parte de algo que cabe na mão, como uma bolha, um ímã ou uma semente, e chega a uma ideia enorme.",
-     "desafio": "Os episódios foram gravados em lugares e com câmeras diferentes, e parecem programas distintos. O motion precisa costurar tudo e explicar conceitos invisíveis, como gravidade e som, para quem ainda está aprendendo a ler.",
-     "objetivos": [
-      "Criar uma abertura reconhecível de olhos fechados e também sem som",
-      "Dar regras de movimento que outro animador consiga seguir",
-      "Explicar um conceito físico sem depender de texto"
-     ],
-     "publico": "Crianças de 6 a 10 anos, que assistem no tablet ou na TV da sala. Pais e professores decidem se elas continuam assistindo.",
-     "personalidade": [
-      "Curiosa",
-      "Um pouco desajeitada",
-      "Rigorosa com os fatos"
-     ],
-     "direcao": "Trabalhe a mudança de escala: o objeto pequeno vira planeta e volta para a mão. Defina o peso das coisas, porque o movimento também ensina física. Formas simples e recortadas favorecem uma produção de poucas pessoas.",
-     "evitar": [
-      "Cientista maluco de jaleco",
-      "Fundo de galáxia roxa",
-      "Cortes frenéticos e flashes"
-     ],
-     "entregaveis": [
-      "Abertura de 12 segundos",
-      "Versão curta de 4 segundos",
-      "Transição, tarja de nome e cartela final",
-      "Explicação animada de 20 segundos sobre um conceito à escolha",
-      "Storyboard e quadros de estilo",
-      "Guia de movimento com curvas, durações e exemplos"
-     ],
-     "restricoes": "Entrega em 1920 × 1080 e 1080 × 1920, a 24 quadros por segundo. Nenhum trecho pode piscar mais de três vezes por segundo.",
-     "portfolio": "Coloque a abertura no topo, em repetição. Abaixo, mostre storyboard e quadro final lado a lado, e feche com o guia de movimento.",
-     "cliente": {
-      "nome": "Helena Prado",
-      "papel": "Física e criadora da série",
-      "fala": "Minha filha sabe quando uma bola animada cai errado. Se a gravidade estiver errada na abertura, eu recebo carta.",
-      "opiniao": "Prefiro uma ideia simples bem animada a dez efeitos. Somos quatro pessoas para produzir 26 episódios."
-     }
-    },
-    {
-     "id": "vagalumeira",
-     "marca": "Vagalumeira",
-     "categoria": "Identidade de evento",
-     "setor": "Cinema",
-     "local": "Pirenópolis, GO",
-     "nivel": "Intermediário",
-     "prazo_dias": 16,
-     "resumo": "Um festival de curtas ao ar livre, com projeção movida a energia solar, estreia sua terceira edição e a primeira com identidade própria.",
-     "sobre": "Durante quatro noites de julho, a mostra exibe curtas brasileiros em um pasto a três quilômetros do centro. A energia usada na projeção é captada durante o dia. Não há iluminação no terreno: o público chega com lanterna de luz baixa, e isso virou parte do ritual.",
-     "desafio": "As duas primeiras edições usaram cartazes feitos por amigos, sem relação entre si. Agora há patrocínio público e expectativa de 1.800 pessoas. A identidade precisa funcionar em um cartaz de rua ao meio-dia e em uma placa lida no escuro.",
-     "objetivos": [
-      "Criar um sistema que mude a cada ano sem perder o reconhecimento",
-      "Orientar o público à noite com pouca luz",
-      "Dar destaque aos filmes, e não só ao evento"
-     ],
-     "publico": "Moradores da cidade, estudantes de cinema de Goiânia e Brasília e turistas de 20 a 50 anos que viajam por programação cultural.",
-     "personalidade": [
-      "Silenciosa",
-      "Hospitaleira",
-      "Noturna"
-     ],
-     "direcao": "Vagalume é sinal intermitente: acende, apaga, responde. Use presença e ausência como regra de composição. Considere tinta fosforescente ou material refletivo como parte do conceito.",
-     "evitar": [
-      "Claquete, rolo de filme e pipoca",
-      "Inseto literal como logotipo",
-      "Fundo preto com brilho neon"
-     ],
-     "entregaveis": [
-      "Logotipo adaptável",
-      "Cartaz principal e três cartazes de sessão",
-      "Programação impressa dobrável",
-      "Sinalização noturna com seis placas",
-      "Pulseira e credencial",
-      "Vinheta de 8 segundos antes dos filmes"
-     ],
-     "restricoes": "Reserve uma faixa para até seis marcas de apoiadores. O cartaz deve ser legível em preto e branco, porque parte da tiragem é fotocopiada.",
-     "portfolio": "Mostre a mesma peça de dia e à noite. Uma sequência das placas ao longo do caminho conta a história melhor que mockups soltos.",
-     "cliente": {
-      "nome": "Tomás Arantes",
-      "papel": "Diretor do festival",
-      "fala": "Quando a última lanterna apaga e o filme começa, todo mundo fica quieto. É isso que eu quero no cartaz.",
-      "opiniao": "O patrocinador pediu a marca grande. Eu preciso de você para me ajudar a dizer que ela cabe pequena."
-     }
-    },
-    {
-     "id": "cordoalha",
-     "marca": "Cordoalha",
-     "categoria": "Campanha e social media",
-     "setor": "Esporte",
-     "local": "Belo Horizonte, MG",
-     "nivel": "Iniciante",
-     "prazo_dias": 10,
-     "resumo": "Um ginásio de escalada em um antigo galpão de cabos de aço quer convencer quem nunca subiu uma parede.",
-     "sobre": "O ginásio ocupa um galpão no bairro Horto onde se fabricavam cordoalhas, os cabos de aço trançados usados em pontes. As sócias Renata Quintão e Bia Sacramento mantiveram a ponte rolante no teto e abriram em 2024 com 60 vias. Os escaladores experientes já frequentam. Os iniciantes passam na porta e não entram.",
-     "desafio": "Em pesquisa com visitantes, a frase mais repetida foi que primeiro é preciso entrar em forma. A campanha precisa derrubar essa ideia e levar 300 pessoas à primeira aula em seis semanas.",
-     "objetivos": [
-      "Mostrar que a primeira aula é para quem não tem preparo",
-      "Gerar inscrições na aula experimental de R$ 35",
-      "Criar um formato que a equipe consiga repetir sozinha"
-     ],
-     "publico": "Pessoas de 22 a 40 anos que moram ou trabalham na região leste da cidade, abandonaram a academia tradicional e procuram uma atividade para fazer com amigos.",
-     "personalidade": [
-      "Encorajadora",
-      "Franca",
-      "Sem pose de atleta"
-     ],
-     "direcao": "Trate o medo e a falta de jeito com humor: mão suando, pé que escorrega, magnésio no rosto. A trama do cabo de aço pode organizar o layout, já que muitos fios juntos sustentam o peso.",
-     "evitar": [
-      "Corpos perfeitos sem camisa",
-      "Frases de superação",
-      "Fotos de montanha que não têm relação com o ginásio"
-     ],
-     "entregaveis": [
-      "Conceito e frase da campanha",
-      "Seis posts de feed 1080 × 1350",
-      "Um carrossel de sete telas sobre a primeira aula",
-      "Quatro stories com chamada para inscrição",
-      "Um cartaz A3 para comércios vizinhos",
-      "Modelo editável para a equipe"
-     ],
-     "restricoes": "Preço, endereço e idade mínima de 12 anos precisam aparecer nas peças de inscrição. Texto com contraste suficiente para leitura no celular sob sol.",
-     "portfolio": "Apresente a frase da pesquisa, a resposta da campanha e só então as peças. Mostre o feed completo montado.",
-     "cliente": {
-      "nome": "Renata Quintão",
-      "papel": "Sócia do ginásio",
-      "fala": "As pessoas param na porta, olham a parede e dizem que voltam quando emagrecerem. Elas não voltam.",
-      "opiniao": "Nada de herói sem camisa. Quero a cara de quem está com medo e rindo ao mesmo tempo."
-     }
-    },
-    {
-     "id": "fiandario",
-     "marca": "Fiandário",
-     "categoria": "Design editorial",
-     "setor": "Têxtil e decoração",
-     "local": "Resende Costa, MG",
+     "id": "sem-sinal",
+     "marca": "Sem Sinal",
+     "setor": "Hotelaria",
+     "local": "São José dos Ausentes, RS",
      "nivel": "Intermediário",
      "prazo_dias": 15,
-     "resumo": "Uma tecelagem de tear manual quer um catálogo que arquitetos guardem na estante em vez de jogar fora.",
-     "sobre": "A oficina reúne nove tecelãs e produz mantas, tapetes e tecidos por metro com sobras de algodão da indústria. Cada peça sai com um número e o nome de quem teceu. A fundadora, Lourdes Assunção, anota os padrões em cadernos quadriculados desde 1987, e o nome da oficina junta fiar e diário.",
-     "desafio": "Arquitetos pedem amostras por mensagem e recebem fotos tremidas. O catálogo precisa servir como ferramenta de especificação, com medidas e códigos, e ao mesmo tempo mostrar que cada peça tem autoria.",
+     "resumo": "Uma pousada onde o celular não pega decidiu usar o defeito como principal motivo para reservar.",
+     "cliente": {
+      "nome": "Ângela Dutra",
+      "papel": "Proprietária",
+      "fala": "O hóspede chega, levanta o celular para o alto e fica bravo. No segundo dia ele me agradece.",
+      "opiniao": "Se a placa tiver um celular riscado, eu mesma tiro da parede."
+     },
+     "sobre": "A casa fica a 19 km de estrada de terra do centro da cidade, a mais de mil metros de altitude. Ângela e o marido Rui abriram sete quartos em 2019 e receberam muitas avaliações ruins por falta de internet. Em 2025 desistiram de instalar antena, trocaram o nome e colocaram o aviso na primeira linha do anúncio. A ocupação subiu de 41% para 68%.",
+     "desafio": "O nome já chama atenção, mas o resto ainda parece pousada de serra comum. A identidade precisa vender silêncio como luxo simples e também orientar o hóspede, que não pode contar com mapa no telefone.",
      "objetivos": [
-      "Permitir que um arquiteto especifique uma peça sem ligar para a oficina",
-      "Organizar 36 padrões de forma fácil de consultar",
-      "Valorizar as tecelãs como autoras"
+      "Tornar a falta de sinal um desejo, e não uma piada",
+      "Guiar o hóspede no papel, da estrada até o quarto",
+      "Justificar a diária de R$ 640"
      ],
-     "publico": "Arquitetos e designers de interiores de 28 a 55 anos, em escritórios de pequeno e médio porte, e donos de pousadas.",
+     "publico": "Casais e pequenos grupos de 30 a 55 anos, de Porto Alegre, Caxias do Sul e Florianópolis, com rotina de trabalho conectada e pouco tempo livre.",
      "personalidade": [
-      "Metódica",
-      "Calorosa",
-      "Paciente"
+      "Serena",
+      "Seca no humor",
+      "Boa anfitriã"
      ],
-     "direcao": "Os cadernos quadriculados são a melhor pista: a malha do tear pode ser a malha da página. Pense em urdume e trama como duas leituras do mesmo livro, uma técnica e outra pessoal.",
+     "direcao": "O vazio pode ser matéria-prima: pausas, margens largas, frases curtas. Observe a neblina, as taipas de pedra e o fogão a lenha. O material impresso tem função de verdade aqui, então desenhe para ser usado.",
      "evitar": [
-      "Fonte que imita costura",
-      "Fotos de mãos enrugadas como clichê de artesanato",
-      "Excesso de branco que esconda a informação técnica"
+      "Ícone de wi-fi ou celular riscado",
+      "Pinheiro e montanha dentro de um círculo",
+      "Vocabulário de retiro espiritual"
      ],
      "entregaveis": [
-      "Catálogo de 48 páginas com capa",
-      "Grade e estilos de parágrafo documentados",
-      "Ficha técnica padrão para os 36 padrões",
-      "Índice por cor, medida e tecelã",
-      "Cartela com espaço para amostras reais",
-      "Versão em PDF navegável"
+      "Logotipo e assinatura",
+      "Paleta e tipografia",
+      "Mapa impresso da estrada",
+      "Chaveiro e placas para sete quartos",
+      "Cartão de chegada e cartão-postal",
+      "Página inicial do site",
+      "Manual de 16 páginas"
      ],
-     "restricoes": "Formato fechado de 170 × 240 mm, miolo em quatro cores e capa em uma cor sobre papel colorido. O número de páginas deve ser múltiplo de 16.",
-     "portfolio": "Fotografe ou simule o livro aberto em seis duplas. Inclua uma imagem da grade sobreposta à trama do tecido.",
+     "restricoes": "O mapa será impresso em uma cor e lido dentro do carro, inclusive à noite. As placas ficam expostas a geada e chuva: indique material e acabamento.",
+     "portfolio": "Conte o case na ordem da viagem: anúncio, mapa, placa, chave, quarto. O cartão-postal funciona bem como imagem final.",
+     "categoria": "Identidade visual"
+    },
+    {
+     "id": "pao-de-ontem",
+     "marca": "Pão de Ontem",
+     "setor": "Padaria",
+     "local": "Curitiba, PR",
+     "nivel": "Iniciante",
+     "prazo_dias": 12,
+     "resumo": "Uma padaria de fermentação longa defende que pão bom é o do dia seguinte e quer uma marca que tenha a mesma coragem.",
      "cliente": {
-      "nome": "Lourdes Assunção",
-      "papel": "Fundadora e tecelã",
-      "fala": "Eu tenho 36 padrões anotados em caderno. O arquiteto me pede foto pelo celular e eu mando torta.",
-      "opiniao": "O nome de quem teceu vai em todas as peças. Isso não é negociável."
-     }
+      "nome": "Irineu Kowalski",
+      "papel": "Padeiro e sócio",
+      "fala": "A minha avó escondia o pão até o outro dia. Ela dizia que pão quente engana.",
+      "opiniao": "O nome assusta um pouco. Não quero que o desenho peça desculpa por isso."
+     },
+     "sobre": "Irineu Kowalski trabalhou 16 anos em indústria de panificação antes de abrir a padaria com a filha Teresa, no bairro São Francisco. A massa descansa 30 horas, e os pães são vendidos no dia seguinte à fornada, quando a casca firma e o sabor aparece. São cinco pães fixos, nenhum doce de vitrine, e a loja fecha quando acaba.",
+     "desafio": "Quem não conhece acha que o pão é velho. Quem conhece defende a padaria com unhas e dentes. A identidade precisa virar o sentido do nome em poucos segundos, na fachada e no saco de papel.",
+     "objetivos": [
+      "Fazer o nome soar como garantia de qualidade",
+      "Explicar o processo de 30 horas de forma simples",
+      "Custar pouco para reproduzir no dia a dia"
+     ],
+     "publico": "Moradores do bairro de 28 a 65 anos que compram pão duas ou três vezes por semana, além de restaurantes pequenos que encomendam por quilo.",
+     "personalidade": [
+      "Teimosa",
+      "Honesta",
+      "Bem-humorada"
+     ],
+     "direcao": "O tempo é o assunto: ontem, hoje, amanhã. Um sistema que muda conforme o dia da semana pode ser um bom caminho. Se usar letras desenhadas, pense no corte feito na massa antes de assar.",
+     "evitar": [
+      "Espiga de trigo e rolo de massa",
+      "Estilo francês de boulangerie",
+      "Lousa com letra de giz"
+     ],
+     "entregaveis": [
+      "Logotipo em duas versões",
+      "Paleta de até três cores e tipografia",
+      "Saco de papel em dois tamanhos",
+      "Carimbo com o dia da fornada",
+      "Fachada e placa de porta",
+      "Tabela de preços",
+      "Manual de 10 páginas"
+     ],
+     "restricoes": "Sacos impressos em uma cor sobre papel branco ou pardo. O carimbo precisa funcionar em superfície irregular e a equipe deve conseguir trocar o dia à mão.",
+     "portfolio": "Abra com a fachada e a pergunta que ela provoca. Uma sequência com o carimbo de cada dia da semana dá ritmo ao case.",
+     "categoria": "Identidade visual"
+    },
+    {
+     "id": "vergara-lins",
+     "marca": "Vergara Lins",
+     "setor": "Arquitetura",
+     "local": "Belo Horizonte, MG",
+     "nivel": "Avançado",
+     "prazo_dias": 16,
+     "resumo": "Um escritório especializado em reformar casas antigas precisa se apresentar melhor do que com um nome em caixa alta.",
+     "cliente": {
+      "nome": "Beatriz Vergara",
+      "papel": "Arquiteta e sócia",
+      "fala": "Todo escritório que eu conheço tem o sobrenome em letra fina e bem espaçada. O nosso também. Quero sair disso.",
+      "opiniao": "Não apague a casa velha para mostrar a nova. A gente não trabalha assim e a marca também não deveria."
+     },
+     "sobre": "Beatriz Vergara e Otávio Lins se conheceram em uma obra no bairro Santa Tereza, em 2014. Desde então reformaram 47 casas construídas entre 1930 e 1970. O escritório mantém o que pode ser mantido e deixa visível o que foi refeito: um remendo no piso, uma viga nova ao lado da antiga. São oito pessoas na equipe.",
+     "desafio": "O trabalho do escritório é reconhecível, mas a comunicação não é. As propostas têm 60 páginas sem hierarquia e o site parece o de qualquer concorrente. A identidade precisa expressar o encontro entre antigo e novo e pôr ordem nos documentos.",
+     "objetivos": [
+      "Diferenciar o escritório em um setor de marcas quase iguais",
+      "Criar modelos que arquitetos usem sem ajuda de um designer",
+      "Mostrar antes e depois sem tratar o antes como feio"
+     ],
+     "publico": "Famílias de 35 a 60 anos que compraram ou herdaram uma casa antiga e têm medo da obra. Também construtoras pequenas e órgãos de patrimônio.",
+     "personalidade": [
+      "Criteriosa",
+      "Franca",
+      "Respeitosa com o tempo"
+     ],
+     "direcao": "O remendo visível é a melhor ideia do escritório. Explore emenda, encaixe, diferença entre duas partes que convivem. A marca pode reunir duas letras de épocas distintas, desde que isso tenha critério.",
+     "evitar": [
+      "Planta baixa ou telhado como símbolo",
+      "Letra fina e espaçada sem intenção",
+      "Estética de ruína romantizada"
+     ],
+     "entregaveis": [
+      "Logotipo e monograma",
+      "Paleta e tipografia",
+      "Modelo de proposta com 12 páginas",
+      "Carimbo de prancha técnica",
+      "Placa de obra",
+      "Sistema para fotos de antes e depois",
+      "Manual de 24 páginas"
+     ],
+     "restricoes": "O carimbo precisa funcionar em pranchas A1 e A3, em preto. A placa de obra mede 1 × 1,5 m e deve prever espaço para os registros profissionais. Sugira uma tipografia com licença gratuita para os documentos.",
+     "portfolio": "Compare a proposta antiga e a nova lado a lado. Use a placa em uma obra como imagem de abertura.",
+     "categoria": "Identidade visual"
+    },
+    {
+     "id": "bastos-neto",
+     "marca": "Bastos Neto",
+     "setor": "Alfaiataria",
+     "local": "Fortaleza, CE",
+     "nivel": "Intermediário",
+     "prazo_dias": 14,
+     "resumo": "A terceira geração de uma alfaiataria quer vestir gente que nunca mandou fazer uma roupa sob medida.",
+     "cliente": {
+      "nome": "Joaquim Bastos Neto",
+      "papel": "Alfaiate",
+      "fala": "Meu avô fazia terno de linho para o calor daqui. Depois o pessoal passou a comprar terno de lã e a suar em casamento.",
+      "opiniao": "Meu avô está no nome, não precisa estar no logotipo. Nada de bigode nem de cartola."
+     },
+     "sobre": "A alfaiataria funciona desde 1961 no Centro de Fortaleza. Joaquim, o neto, assumiu a tesoura em 2021 e passou a cortar paletós sem forro, camisas de linho e calças leves, para homens e mulheres. Cada cliente tem um molde de papel arquivado com o nome. São mais de 2.300 moldes pendurados na oficina.",
+     "desafio": "O público antigo está diminuindo e o novo acha que alfaiataria é cara, formal e masculina. A identidade precisa aproveitar 65 anos de história sem virar peça de museu e deixar claro que a roupa é feita para o calor.",
+     "objetivos": [
+      "Atrair clientes de 25 a 40 anos sem perder os antigos",
+      "Comunicar leveza e clima quente",
+      "Valorizar o molde guardado como vantagem do serviço"
+     ],
+     "publico": "Homens e mulheres de 25 a 60 anos de Fortaleza, em busca de roupa para trabalho e festa. Um conjunto custa a partir de R$ 1.900 e fica pronto em 25 dias.",
+     "personalidade": [
+      "Elegante sem cerimônia",
+      "Precisa",
+      "Solar"
+     ],
+     "direcao": "O arquivo de moldes é um tesouro gráfico: curvas, marcações, números, anotações a lápis. Procure luz forte e sombra em vez de madeira escura. A etiqueta costurada é a peça mais importante, porque é a que fica com o cliente.",
+     "evitar": [
+      "Tesoura, agulha e botão",
+      "Bigode, cartola e estética de barbearia",
+      "Brasão com ano de fundação"
+     ],
+     "entregaveis": [
+      "Logotipo e monograma para bordado",
+      "Paleta e tipografia",
+      "Etiqueta costurada em dois tamanhos",
+      "Ficha de medidas e envelope do molde",
+      "Capa de roupa e sacola",
+      "Fachada para rua comercial",
+      "Manual de 16 páginas"
+     ],
+     "restricoes": "O monograma será bordado com 12 mm de altura, em uma cor de linha. A etiqueta é tecida em até duas cores. A ficha é preenchida à mão, com espaço para 18 medidas.",
+     "portfolio": "Mostre a etiqueta costurada em primeiro plano. Dedique uma prancha ao caminho entre o molde de papel e o desenho da marca.",
+     "categoria": "Identidade visual"
     }
    ]
   }

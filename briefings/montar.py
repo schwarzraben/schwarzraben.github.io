@@ -17,6 +17,7 @@ for e in d["edicoes"]:
         erros += [f"{n}: {c} precisa de 3 itens ou mais" for c in LST if len(b.get(c, [])) < 3]
         erros += [f"{n}: falta cliente.{c}" for c in ("nome", "papel", "fala", "opiniao") if not b.get("cliente", {}).get(c)]
         if not isinstance(b.get("prazo_dias"), int): erros.append(f"{n}: prazo_dias inválido")
+        if b.get("categoria") != "Identidade visual": erros.append(f"{n}: categoria deve ser Identidade visual")
         if b.get("nivel") not in ("Iniciante", "Intermediário", "Avançado"): erros.append(f"{n}: nível inválido")
         if n in ids or norm(b.get("marca", "")) in marcas: erros.append(f"{n}: marca ou id repetido")
         if n in ("inicio", "briefings", "como", "duvidas", "conteudo", "home", "leitura"): erros.append(f"{n}: id reservado")
